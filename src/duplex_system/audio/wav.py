@@ -1,4 +1,4 @@
-"""Decode and resample supported PCM WAV data to the configured mono PCM stream."""
+"""解码支持的 PCM WAV，并重采样为配置要求的单声道 PCM。"""
 
 import io
 import sys
@@ -10,7 +10,7 @@ from typing import Tuple
 
 @dataclass(frozen=True)
 class DecodedWav:
-    """Describe source WAV metadata and the converted mono PCM16 payload."""
+    """保存原始 WAV 元数据及转换后的单声道 PCM16 数据。"""
     pcm_s16le: bytes
     source_sample_rate: int
     source_channels: int

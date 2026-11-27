@@ -1,5 +1,4 @@
-// The dashboard requires the local API server. Opening index.html directly
-// would make /api requests resolve to file:///api and show stale/failed state.
+// 此页面依赖本地 API 服务。直接打开 index.html 会让 /api 指向 file:///api，导致请求失败或显示旧状态。
 if (location.protocol === 'file:') location.replace('http://127.0.0.1:8765/');
 
 const ui = {
@@ -24,7 +23,7 @@ const ui = {
   traceCursorText: document.getElementById('traceCursorText'), traceStart: document.getElementById('traceStart'), traceDuration: document.getElementById('traceDuration'),
   traceSelectedTime: document.getElementById('traceSelectedTime'), traceSelectedEvents: document.getElementById('traceSelectedEvents'),
   traceAudio: document.getElementById('traceAudio'), traceWaveform: document.getElementById('traceWaveform'), traceGroundTruth: document.getElementById('traceGroundTruth'), traceState: document.getElementById('traceState'),
-  traceDecision: document.getElementById('traceDecision'), traceAgent: document.getElementById('traceAgent'),
+  traceService: document.getElementById('traceService'), traceDecision: document.getElementById('traceDecision'), traceAgent: document.getElementById('traceAgent'),
   traceReply: document.getElementById('traceReply'), traceHistory: document.getElementById('traceHistory'), strategyCatalog: document.getElementById('strategyCatalog')
 };
 
@@ -118,7 +117,7 @@ function traceLabel(event){
 function traceLane(event){
   if(event.event_type==='audio.frame'||event.event_type==='audio.wav_decoded'||event.event_type==='audio.input_ended'||event.event_type==='audio.tail_silence_added')return 'audio';
   if(event.event_type==='semantic_turn.predicted')return 'state';
-  if(event.event_type==='model_service.action'&&(event.payload?.state==='speak'||event.payload?.state==='nonidle'||(event.payload?.state==='idle'&&event.payload?.native_state==='nonidle')))return 'decision';
+  if(event.event_type==='model_service.action')return 'service';
   if(event.event_type==='command.completed'&&['start_llm','cancel_llm','cancel_tts','stop_playback'].includes(event.payload?.command))return 'decision';
   if(event.event_type==='agent.state_changed')return 'agent';
   return null;
@@ -127,17 +126,14 @@ function tracePosition(event, eventAxis){if(eventAxis)return Math.max(1,Number(e
 function renderTrace(){
   if(!ui.traceCursor)return;
   const eventAxis=traceAudioEndMs===0&&waveformSampleCount===0;
-  // Input length is fixed by the waveform/end marker. Later model or agent
-  // events can extend the display, but must not change the reported WAV length.
+  // 波形与结束标记确定原始音频长度；后续模型或 Agent 事件只能延长展示轴，不能改写 WAV 时长。
   const inputEnded=traceEvents.find(e=>e.event_type==='audio.input_ended');
   const audioEnd=Math.max(waveformSampleCount/16,Number(inputEnded?.audio_time_ms)||0,traceAudioEndMs,0);
   const tailMs=Math.max(0,Math.min(5000,Number(ui.timelineTailMs?.value)||0));
   const duration=eventAxis?Math.max((lastSequence||1)*160,160):Math.max(audioEnd+tailMs,1000);
-  // Every lane shares the same 160 ms audio-time grid as the state intervals.
-  // The last grid cell may be shorter than 160 ms when the WAV ends mid-block.
+  // 各轨道共用音频时间轴；模型区间以事件载荷中的时间为准。
   if(!eventAxis)traceDurationMs=duration;
-  // Playback/seek belongs to the source WAV, not to padded inference input or
-  // the extra display space to its right.
+  // 播放和拖动进度只对应原始 WAV，不包含模型输入补静音或右侧展示余量。
   const sourceEnd=waveformSampleCount ? waveformSampleCount/16 : audioEnd;
   ui.traceCursor.max=String(Math.ceil(eventAxis?duration:sourceEnd));
   ui.traceCursor.style.width=eventAxis?'calc(100% - 18px)':`calc((100% - 18px) * ${Math.min(1,sourceEnd/duration)})`;
@@ -147,13 +143,10 @@ function renderTrace(){
   ui.traceDuration.textContent=eventAxis?`事件 #${lastSequence||1}`:`${(duration/1000).toFixed(2)} s`;
   ui.traceCursorText.textContent=eventAxis?`事件 #${Math.max(1,Math.ceil(selected/160))} / #${lastSequence||1}`:`原音频 ${(Math.min(selected,sourceEnd)/1000).toFixed(2)} / ${(sourceEnd/1000).toFixed(2)} s · 模型输入 ${(audioEnd/1000).toFixed(2)} s · 轨道 ${(duration/1000).toFixed(2)} s`;
   ui.traceSelectedTime.textContent=eventAxis?`事件 #${Math.max(1,Math.ceil(selected/160))}`:`音频 ${(selected/1000).toFixed(2)} s`;
-  const tracks={audio:ui.traceAudio,state:ui.traceState,decision:ui.traceDecision,agent:ui.traceAgent};
-  // The waveform canvas lives inside the audio lane. Keep the canvas itself,
-  // but discard previously rendered event marks before rebuilding the trace.
-  // Without this, every render duplicated the input-end marker and looked
-  // like a persistent dot/incorrect endpoint.
+  const tracks={audio:ui.traceAudio,state:ui.traceState,service:ui.traceService,decision:ui.traceDecision,agent:ui.traceAgent};
+  // 波形画布保留在音频轨；重绘前清理旧事件标记，避免输入结束点重复叠加成常驻圆点。
   ui.traceAudio.replaceChildren(ui.traceWaveform);
-  [tracks.state,tracks.decision,tracks.agent].forEach(x=>x.replaceChildren());
+  [tracks.state,tracks.service,tracks.decision,tracks.agent].forEach(x=>x.replaceChildren());
   drawTimelineWaveform(duration,selected);
   ui.traceGroundTruth.replaceChildren();
   if(selectedSample){const label=document.createElement('span');label.className='ground-truth-label';label.textContent=`数据集标签：${selectedSample.name.split('_')[0]}（整段）`;ui.traceGroundTruth.append(label);}
@@ -166,9 +159,7 @@ function renderTrace(){
     }
     return true;
   });
-  // SoulX reports service nonidle on every active chunk. Keep every event in
-  // the raw log, but show only transitions on the overview timeline so a
-  // repeated observation cannot be mistaken for repeated system commands.
+  // SoulX 活跃期间可能每块都返回服务 nonidle。原始日志完整保留，总览只画状态转变，避免误认为系统重复执行动作。
   let previousServiceState=null;
   const overview=visible.filter(e=>{
     if(e.event_type!=='model_service.action')return true;
@@ -178,9 +169,7 @@ function renderTrace(){
     return changed;
   });
   const rendered=overview.slice(-450);
-  // Three cancellation commands from one policy decision share audio time and
-  // reason. Render one grouped badge, while keeping all individual events in
-  // the inspector and raw event log.
+  // 同一次决策产生的三条取消命令共享时间和原因；总览合并展示，详情与原始日志仍分别保留。
   const groupedStops=new Map();
   for(const event of rendered){
     if(event.event_type!=='command.completed'||!['cancel_llm','cancel_tts','stop_playback'].includes(event.payload?.command))continue;
@@ -214,9 +203,9 @@ function renderTrace(){
     }
     if(event.event_type==='model_service.action'){
       const service=event.payload?.state, raw=event.payload?.native_state;
-      mark.textContent=service==='speak'?'SPEAK':service==='nonidle'?'服务 NONIDLE':'服务 IDLE';
+      mark.textContent=String(service||'idle').toUpperCase();
       mark.style.width='auto';
-      mark.classList.add('trace-command','trace-model-speak');
+      mark.classList.add('trace-command','trace-model-service');
       if(service==='idle'&&raw==='nonidle')mark.classList.add('trace-model-suppressed');
     }
     if(event.event_type==='agent.state_changed'){
@@ -262,7 +251,6 @@ function handleEvent(event) {
   if(event.event_type==='llm.text_delta') {ui.generated.textContent=p.text;ui.traceReply.textContent=p.text||'尚未生成回复';}
   if(event.event_type==='agent.reply_updated'||event.event_type==='agent.mock_reply')ui.traceReply.textContent=p.text||ui.traceReply.textContent;
   if(event.event_type==='agent.state_changed')ui.traceAgentSummary.textContent=String(p.state||'listening').toUpperCase();
-  if(event.event_type==='model_service.action'&&p.state==='speak')ui.traceDecisionSummary.textContent='SPEAK';
   if(event.event_type==='command.completed'&&p.accepted!==false&&['start_llm','cancel_llm','cancel_tts','stop_playback'].includes(p.command))ui.traceDecisionSummary.textContent=actionLabel(p.command);
   if(event.event_type==='tts.state_changed') ui.tts.textContent=p.state;
   if(event.event_type==='playback.state_changed') { ui.playback.textContent=p.state; if(p.state==='stopped') stopPlayback(); }
@@ -289,8 +277,7 @@ function applyInferenceSnapshot(snapshot){
 
 let creatingSession=null;
 async function createSession(){
-  // A cold CPU model load may take a minute. Reuse the same in-flight request
-  // when the user clicks a load button during initialization.
+  // CPU 首次加载模型可能较慢；初始化期间再次点击加载按钮时复用正在进行的请求。
   if(creatingSession)return creatingSession;
   creatingSession=_createSession();
   try{return await creatingSession;}finally{creatingSession=null;}
@@ -383,8 +370,7 @@ async function loadWavFile(file){
   ui.uploadWav.disabled=true;ui.wavStatus.textContent=`正在处理 ${file.name}…`;
   try{
     if(sourceObjectUrl)URL.revokeObjectURL(sourceObjectUrl);sourceObjectUrl=URL.createObjectURL(file);ui.sourcePlayer.src=sourceObjectUrl;ui.playSource.disabled=false;ui.tracePlayerHint.hidden=true;
-    // Browser decoding provides a progressive 160 ms preview. Some valid PCM WAV variants
-    // cannot be decoded by Web Audio; the server WAV decoder remains the fallback.
+    // 浏览器解码用于逐个 160 ms 预览；部分合法 PCM WAV 无法由 Web Audio 解码，此时退回服务端 WAV 解码。
     let decoded, decodeContext;
     try{
       decodeContext=new AudioContext();decoded=await decodeContext.decodeAudioData(await file.arrayBuffer());
@@ -502,8 +488,7 @@ function renderStrategyCatalog(items,config){
       const title=document.createElement('strong');title.textContent=`${item.id} ${item.name}`;
       const detail=document.createElement('small');detail.textContent=item.origin;
       const status=document.createElement('span');
-      // Map catalog entries to the effective backend configuration. Unavailable
-      // strategies stay explicitly unavailable instead of looking like switches.
+      // 将策略目录映射到后端生效配置；未接通策略明确显示不可用，不能伪装成可切换项。
       const inferenceFields={I08:'enable_far_field_filter',I14:'enable_boundary_rejudge',I15:'enable_incomplete_wait',I17:'enable_idle_history_reset'};
       const engineeringFields={E02:'nonidle_interrupts_response',E03:'backchannel_interrupts',E06:'history_commit_mode'};
       const model=config.components?.semantic_turn;

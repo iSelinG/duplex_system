@@ -1,4 +1,4 @@
-"""Inject five-state predictions for isolated policy tests without model weights."""
+"""在不加载权重时注入五态预测，用于隔离测试策略。"""
 
 from time import perf_counter
 from typing import Iterable
@@ -8,7 +8,7 @@ from ...domain.states import SemanticState
 
 
 class ScriptedSemanticTurnMock:
-    """Produce injected five-state steps for policy tests without model inference."""
+    """直接生成指定五态步骤，用于无需模型推理的策略测试。"""
     name = "scripted_five_state_mock"
     model_version = "mock-v2"
 

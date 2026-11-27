@@ -1,11 +1,11 @@
-"""Store active sessions and resolve session IDs for HTTP requests."""
+"""保存活动会话，并根据 HTTP 请求中的会话 ID 查找。"""
 
 from threading import RLock
 from typing import Callable, Dict, Optional
 
 
 class SessionRegistry:
-    """Map HTTP session IDs to live SessionApplication instances."""
+    """把 HTTP 会话 ID 映射到正在运行的 SessionApplication。"""
     def __init__(self, factory: Callable[[], object]) -> None:
         self.factory = factory
         self._sessions: Dict[str, object] = {}

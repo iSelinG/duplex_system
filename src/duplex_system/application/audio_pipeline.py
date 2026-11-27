@@ -1,4 +1,4 @@
-"""Fan normalized audio frames to acoustic observation, semantic model, and optional transcript source."""
+"""把标准化音频帧送往声学观察、语义模型及可选转写来源。"""
 
 from dataclasses import dataclass
 from typing import Tuple
@@ -10,7 +10,7 @@ from ..ports import AcousticVadPort, SemanticTurnPort, AsrTranscriptPort
 
 @dataclass(frozen=True)
 class AudioPipelineResult:
-    """Collect observation, semantic, and transcript events from one input batch."""
+    """收集一批输入产生的声学观察、语义状态和转写事件。"""
     frames: Tuple[AudioFrame, ...]
     acoustic_events: Tuple[AcousticVadEvent, ...]
     state_steps: Tuple[StateStep, ...]
@@ -18,7 +18,7 @@ class AudioPipelineResult:
 
 
 class AudioPipeline:
-    """Deliver each audio frame to independent observation, state, and transcript ports."""
+    """将每帧音频分别交给声学观察、状态模型和转写接口。"""
     def __init__(
         self,
         ingress: AudioIngress,

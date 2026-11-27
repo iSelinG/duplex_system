@@ -1,4 +1,4 @@
-"""Apply configurable system rules after model/service state is known."""
+"""在取得模型或服务状态后应用可配置的系统规则。"""
 
 from dataclasses import asdict, dataclass
 from typing import Any, ClassVar, Dict, Optional, Set
@@ -10,10 +10,10 @@ from .states import CommandType, SemanticState, TurnPhase
 
 @dataclass
 class TurnSettings:
-    """Configurable system decisions after a model/service state is available.
+    """模型或服务状态确定后执行可配置的系统决策。
 
-    For SoulX online service, raw Incomplete never reaches this engine: SoulX
-    owns continuation waiting, so the system timeout must remain disabled.
+    SoulX 在线服务的原始 Incomplete 不进入此引擎：续说等待由 SoulX 处理，
+    因此同时使用 SoulX 原生等待时必须关闭系统层超时。
     """
     incomplete_timeout_ms: int = 2000
     incomplete_timeout_enabled: bool = False
@@ -59,11 +59,10 @@ class TurnSettings:
 
 
 class TurnEngine:
-    """Map accepted turn states and current assistant phase to commands.
+    """根据可接收的话轮状态和当前助手阶段生成命令。
 
-    Example: NONIDLE during ASSISTANT_SPEAKING emits separate cancellation
-    commands for LLM, TTS, and playback when interruption is enabled.
-    This class does not decode five-state logits or run native model waiting.
+    例如助手正在播报时收到 NONIDLE，若启用插话，则分别发出取消 LLM、
+    取消 TTS 和停止播放命令。此类不解码五态 logits，也不执行模型原生等待。
     """
     LEGAL: Dict[SemanticState, Set[SemanticState]] = {
         SemanticState.IDLE: {SemanticState.IDLE, SemanticState.NONIDLE},
@@ -105,10 +104,9 @@ class TurnEngine:
         return tuple(commands)
 
     def handle_semantic(self, state: SemanticState, now: float) -> PolicyDecision:
-        """Apply transition checks first, then the configured action for this state.
+        """先检查状态转移，再执行当前状态对应的配置动作。
 
-        ``diagnose`` records an illegal transition but still evaluates it;
-        ``reject`` leaves the previous state and phase unchanged.
+        ``diagnose`` 记录非法转移后继续评估；``reject`` 保留原状态与阶段。
         """
         previous = self.semantic_state
         valid = state in self.LEGAL.get(previous, set())

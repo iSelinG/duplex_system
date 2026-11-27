@@ -1,4 +1,4 @@
-"""Validate PCM packet order and accumulate fixed-size audio frames."""
+"""校验 PCM 包顺序，并累计为固定长度的音频帧。"""
 
 from array import array
 from typing import List
@@ -8,7 +8,7 @@ from .timeline import AudioTimeline
 
 
 class AudioIngress:
-    """Convert ordered PCM16 bytes into normalized fixed-size AudioFrame records."""
+    """将有序 PCM16 字节转为统一的固定长度 AudioFrame。"""
     def __init__(self, session_id: str, sample_rate: int, frame_samples: int) -> None:
         self.session_id = session_id
         self.sample_rate = sample_rate

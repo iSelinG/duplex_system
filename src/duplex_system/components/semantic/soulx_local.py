@@ -1,4 +1,4 @@
-"""Run the downloaded SoulX state model on CPU, preserving native turn state."""
+"""在 CPU 上运行已下载的 SoulX 状态模型，并保留原生话轮状态。"""
 
 from pathlib import Path
 from threading import RLock
@@ -21,7 +21,7 @@ _STATE = {
 
 
 class SoulXModelHost:
-    """Load one expensive SoulX model and serialize access to its mutable runtime."""
+    """只加载一份开销较大的 SoulX 模型，并串行访问其可变运行状态。"""
     def __init__(self, project_root: Path, model_config: str) -> None:
         source = project_root.parent / "code" / "SoulX-Duplug" / "SoulX-Duplug-main"
         if str(source) not in sys.path:
@@ -33,11 +33,9 @@ class SoulXModelHost:
 
 
 class SoulXSemanticTurn:
-    """Keep per-session SoulX caches and expose native state as StateStep.
+    """保存单会话 SoulX 缓存，并把原生状态包装为 StateStep。
 
-    The shared host is restored from this instance's runtime snapshot before
-    each frame, preventing one conversation's KV/audio buffers from entering
-    another conversation.
+    每帧推理前从本会话快照恢复共享模型运行状态，避免不同会话的 KV 或音频缓存串流。
     """
     name = "soulx_local"
     model_version = "SoulX-Duplug-0.6B-Bilingual"

@@ -166,3 +166,8 @@ button.danger{color:#bc4051;}
 #timelineTailMs,#inputTailSilenceMs{width:68px;padding:6px 5px;}
 .trace-model-suppressed{background:#8998a8!important;}
 .trace-unpredicted-tail{position:absolute;top:12%;height:76%;border:1px dashed #ca8b34;background:repeating-linear-gradient(135deg,#f9e8cb,#f9e8cb 4px,#fff7ea 4px,#fff7ea 8px);border-radius:3px;min-width:2px;pointer-events:auto;}
+
+/* SoulX 服务结果属于观察信息，视觉上与实际执行的系统命令分开。 */
+.trace-service{background:#4e84b7;}
+.trace-mark.trace-model-service{background:#4e84b7;color:#fff;}
+.trace-mark.trace-model-service.trace-model-suppressed{background:#8998a8!important;}

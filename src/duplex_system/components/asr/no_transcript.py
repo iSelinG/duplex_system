@@ -1,4 +1,4 @@
-"""Provide the explicit no-ASR option for state-only sessions."""
+"""为只观察五态的会话提供明确的无 ASR 选项。"""
 
 from typing import Iterable
 
@@ -6,7 +6,7 @@ from ...domain.messages import AudioFrame, TranscriptEvent
 
 
 class NoTranscript:
-    """Explicit no-ASR implementation for state-only runs."""
+    """只运行状态模型时使用的无 ASR 实现。"""
 
     name = "no_transcript"
 

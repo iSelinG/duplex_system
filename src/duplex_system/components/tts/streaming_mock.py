@@ -1,4 +1,4 @@
-"""Generate deterministic PCM chunks for playback and cancellation tests."""
+"""生成确定性的 PCM 块，用于播放与取消测试。"""
 
 import math
 from array import array
@@ -10,7 +10,7 @@ from ...domain.states import TtsState
 
 
 class StreamingTtsMock:
-    """Synthesize deterministic test-tone PCM chunks with cancel/fail controls."""
+    """合成可复现的测试音 PCM 块，并支持取消和故障控制。"""
     name = "pcm_stream_mock"
 
     def __init__(

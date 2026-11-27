@@ -20,8 +20,8 @@
     "name": "文件尾部静音",
     "group": "输入准备",
     "origin": "文件入口；Streaming CLI 亦有 `trailing_silence`",
-    "status": "未接入",
-    "control": "只读"
+    "status": "已实现：输入结束时可追加 0–5000 ms 零 PCM 给模型；默认 0",
+    "control": "页面参数或 HTTP 输入结束参数"
   },
   {
     "id": "I04",

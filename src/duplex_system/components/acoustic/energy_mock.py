@@ -1,4 +1,4 @@
-"""Observe speech energy for display; this mock never predicts semantic five-state turns."""
+"""根据音频能量生成展示用声学观察；此模拟组件不预测语义五态。"""
 
 import math
 from typing import Iterable
@@ -8,7 +8,7 @@ from ...domain.states import AcousticVadState
 
 
 class EnergyAcousticVadMock:
-    """Classify frame energy for observation only; never emits semantic turn states."""
+    """只按音频帧能量判断声学活动，不输出语义话轮状态。"""
     name = "energy_acoustic_mock"
 
     def __init__(self, threshold: float, speech_end_frames: int) -> None:

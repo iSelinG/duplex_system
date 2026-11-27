@@ -1,4 +1,4 @@
-"""Coordinate one session: audio, StateStep, native service outcome, policy, answer, and event log."""
+"""编排单个会话中的音频、StateStep、模型服务结果、策略、回答与事件日志。"""
 
 from threading import RLock
 from time import monotonic
@@ -19,7 +19,7 @@ from .response_pipeline import ResponsePipeline
 
 
 class SessionApplication:
-    """Own one session and join model outputs, policy, response tasks, and event history."""
+    """管理单个会话，连接模型输出、策略决策、回答任务与事件历史。"""
     def __init__(
         self,
         session_id: str,
@@ -258,11 +258,10 @@ class SessionApplication:
         return self.events.after(before)
 
     def _handle_prediction(self, prediction: StateStep) -> None:
-        """Record the model state, then feed only exposed service actions to policy.
+        """记录模型状态，只把服务真正暴露的结果送入系统策略。
 
-        SoulX raw Incomplete can mean "wait for continuation" internally. Its
-        service still returns idle at that point, so no system timeout starts.
-        A later SoulX ``speak`` maps to the engineering COMPLETE trigger.
+        SoulX 原始 Incomplete 可在模型内部表示等待续说；服务此时仍返回 idle，
+        因而不启动系统层超时。后续服务 ``speak`` 才映射为工程层 COMPLETE 触发。
         """
         self.semantic_state = prediction.state
         predicted = self._publish(
@@ -291,9 +290,7 @@ class SessionApplication:
                 at_audio_ms=prediction.observed_at_ms if prediction.observed_at_ms is not None else prediction.audio_end_ms,
                 causation_id=predicted.event_id,
             )
-            # SoulX's online service owns its energy, waiting, and endpoint rules.
-            # An idle service result is observational; only nonidle/speak drives
-            # the separate dialogue engine.
+            # SoulX 在线服务自行处理能量过滤、等待与端点。服务 idle 只作观察；只有 nonidle/speak 进入对话工程。
             if service_state == "nonidle":
                 policy_state = SemanticState.NONIDLE
             elif service_state == "speak":
@@ -470,10 +467,10 @@ class SessionApplication:
         return self.events.after(before)
 
     def _commit_played_history(self, response_id: str, interrupted: bool) -> None:
-        """Commit only confirmed/estimated audible text under the chosen mode.
+        """按所选模式只提交已确认或估计播出的助手文本。
 
-        ``time_ratio`` estimates a prefix from played_ms / total_ms; this is
-        session-local and less precise than per-segment playback acknowledgement.
+        ``time_ratio`` 按已播毫秒数与总毫秒数的比例估计文本前缀；
+        这种会话内估计不如逐片段播放回执准确。
         """
         if not response_id or response_id in self._history_committed_responses:
             return

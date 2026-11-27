@@ -1,4 +1,4 @@
-"""Execute TurnEngine commands against LLM, TTS, and playback with separate cancellation effects."""
+"""执行 TurnEngine 发给 LLM、TTS 和播放器的命令，分别处理取消效果。"""
 
 from typing import Callable, Iterable
 
@@ -7,7 +7,7 @@ from ..domain.states import CommandType
 
 
 class CommandExecutor:
-    """Apply policy commands to response and playback components and record outcomes."""
+    """对回答与播放组件执行策略命令，并记录执行结果。"""
     def __init__(
         self,
         publish: Callable[[str, str, dict], None],

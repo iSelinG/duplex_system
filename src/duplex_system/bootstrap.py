@@ -1,4 +1,4 @@
-"""Build one configured session and connect its model, transcript, policy, answer, and event components."""
+"""按配置创建会话，并连接模型、转写、策略、回答与事件组件。"""
 
 from uuid import uuid4
 from threading import Lock
@@ -26,9 +26,7 @@ def build_session(config: RuntimeConfig) -> SessionApplication:
     if config.semantic_turn["name"] == "soulx_local":
         from .components.semantic.soulx_local import SoulXModelHost, SoulXSemanticTurn
         key = str(config.root / config.semantic_turn["model_config"])
-        # HTTP requests are threaded. Cold loading must happen once per model
-        # configuration, or concurrent session creation can load several GB of
-        # weights repeatedly and make the browser appear stuck.
+        # HTTP 请求并发处理；同一模型配置只允许一次冷加载，避免并发会话重复加载数 GB 权重并卡住页面。
         with _soulx_hosts_lock:
             if key not in _soulx_hosts:
                 _soulx_hosts[key] = SoulXModelHost(config.root, config.semantic_turn["model_config"])

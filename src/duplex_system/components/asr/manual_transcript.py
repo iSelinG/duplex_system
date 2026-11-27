@@ -1,4 +1,4 @@
-"""Inject transcript events for tests and mock profiles, not for real speech recognition."""
+"""为测试和模拟配置注入转写事件，不进行真实语音识别。"""
 
 from typing import Iterable
 
@@ -6,7 +6,7 @@ from ...domain.messages import AudioFrame, TranscriptEvent
 
 
 class ManualTranscriptMock:
-    """Supply explicit text for mock tests; not an audio recognition engine."""
+    """为模拟测试提供指定文本，不是音频识别引擎。"""
     name = "manual_transcript_mock"
 
     def __init__(self) -> None:

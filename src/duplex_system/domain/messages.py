@@ -1,4 +1,4 @@
-"""Define cross-module audio, model, transcript, command, answer, and event records."""
+"""定义跨模块音频、模型、转写、命令、回答和事件数据结构。"""
 
 from dataclasses import asdict, dataclass, field
 from time import time
@@ -10,7 +10,7 @@ from .states import AcousticVadState, CommandType, LlmState, SemanticState, TtsS
 
 @dataclass(frozen=True)
 class AudioPacket:
-    """Transport-level audio bytes with session identity and capture metadata."""
+    """传输层音频字节，包含会话标识和采集信息。"""
     session_id: str
     sequence: int
     capture_time_ms: int
@@ -22,7 +22,7 @@ class AudioPacket:
 
 @dataclass(frozen=True)
 class AudioFrame:
-    """Normalized mono samples with a stable start sample and sequence."""
+    """标准化单声道样本，具有稳定的起始样本位置和序号。"""
     session_id: str
     sequence: int
     start_sample: int
@@ -41,7 +41,7 @@ class AudioFrame:
 
 @dataclass(frozen=True)
 class AcousticVadEvent:
-    """Energy-based speech/silence observation; not a turn decision."""
+    """基于能量的语音或静音观察，不负责话轮决策。"""
     state: AcousticVadState
     confidence: float
     audio_end_ms: float
@@ -50,12 +50,11 @@ class AcousticVadEvent:
 
 @dataclass(frozen=True)
 class StateStep:
-    """One model prediction aligned to source audio, before dialogue decisions.
+    """对齐原始音频的一步模型预测，发生在对话决策之前。
 
-    ``raw_state`` preserves the native token; ``state`` is the five-state value
-    after model-native correction. ``native_details`` carries SoulX's service
-    result (idle/nonidle/speak), which is distinct from the five-state token.
-    The session consumes this record but does not rewrite model logits or KV.
+    ``raw_state`` 保留原始 token；``state`` 是模型原生修正后的五态。
+    ``native_details`` 保存 SoulX 服务结果（idle/nonidle/speak），
+    它与五态 token 不同。会话消费该记录，但不修改模型 logits 或 KV。
     """
     raw_state: str
     state: SemanticState
@@ -72,10 +71,9 @@ class StateStep:
 
 @dataclass(frozen=True)
 class TranscriptEvent:
-    """Optional final/partial transcription of the user's speech.
+    """可选的用户语音中间或最终转写。
 
-    A final nonempty event may become the answer LLM prompt. A semantic VAD
-    model such as Streaming can still run without any transcript event.
+    非空终稿可作为回答 LLM 的输入；Streaming 等语义 VAD 模型也可以在没有转写的情况下运行。
     """
     text: str
     is_final: bool
@@ -85,14 +83,14 @@ class TranscriptEvent:
 
 @dataclass(frozen=True)
 class Command:
-    """One explicit side-effect request such as START_LLM or STOP_PLAYBACK."""
+    """一次明确的执行请求，例如 START_LLM 或 STOP_PLAYBACK。"""
     type: CommandType
     reason: str
 
 
 @dataclass(frozen=True)
 class PolicyDecision:
-    """Turn-engine phase, commands, reason, and transition diagnostic."""
+    """话轮引擎输出的阶段、命令、原因和转移诊断。"""
     next_phase: TurnPhase
     commands: Tuple[Command, ...]
     policy_name: str
@@ -103,7 +101,7 @@ class PolicyDecision:
 
 @dataclass(frozen=True)
 class LlmRequest:
-    """Final spoken-user prompt plus session-local committed assistant history."""
+    """最终用户语音文本和本会话已提交的助手历史。"""
     session_id: str
     turn_id: str
     response_id: str
@@ -113,7 +111,7 @@ class LlmRequest:
 
 @dataclass(frozen=True)
 class PlaybackProgress:
-    """Browser-reported played and queued milliseconds for one response."""
+    """浏览器回传的单次回答已播与总时长。"""
     response_id: str
     played_ms: float
     total_ms: float
@@ -122,7 +120,7 @@ class PlaybackProgress:
 
 @dataclass(frozen=True)
 class LlmEvent:
-    """LLM task state and optional incremental/completed answer text."""
+    """LLM 任务状态及可选的增量或完整回答文本。"""
     state: LlmState
     delta: str = ""
     text: str = ""
@@ -131,7 +129,7 @@ class LlmEvent:
 
 @dataclass(frozen=True)
 class SpeakableText:
-    """Ordered assistant text segment awaiting synthesis."""
+    """等待合成的有序助手文本片段。"""
     response_id: str
     segment_id: str
     sequence: int
@@ -141,7 +139,7 @@ class SpeakableText:
 
 @dataclass(frozen=True)
 class TtsRequest:
-    """One assistant text segment to synthesize for the response."""
+    """一次回答中待合成的单个助手文本片段。"""
     session_id: str
     turn_id: str
     response_id: str
@@ -151,7 +149,7 @@ class TtsRequest:
 
 @dataclass(frozen=True)
 class PcmChunk:
-    """Synthesized audio bytes with response, segment, sequence, and format."""
+    """带回答、片段、序号和格式信息的合成音频字节。"""
     response_id: str
     segment_id: str
     sequence: int
@@ -164,7 +162,7 @@ class PcmChunk:
 
 @dataclass(frozen=True)
 class TtsEvent:
-    """TTS task state and optional PCM chunk."""
+    """TTS 任务状态和可选 PCM 块。"""
     state: TtsState
     chunk: Optional[PcmChunk] = None
     error: str = ""
@@ -172,7 +170,7 @@ class TtsEvent:
 
 @dataclass
 class RuntimeEvent:
-    """Ordered observable event carrying source, payload, audio time, and causation."""
+    """有序可观察事件，保存来源、载荷、音频时间和因果关联。"""
     session_id: str
     sequence: int
     source: str

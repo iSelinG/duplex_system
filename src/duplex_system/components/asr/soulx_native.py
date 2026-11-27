@@ -1,10 +1,10 @@
-"""Expose SoulX service final ASR text already produced during state inference."""
+"""取出 SoulX 状态推理过程中已经生成的最终 ASR 文本。"""
 
 from ...domain.messages import TranscriptEvent
 
 
 class SoulXNativeTranscript:
-    """Read the final ASR result already produced by the SoulX online service."""
+    """读取 SoulX 在线服务已经生成的最终 ASR 结果。"""
     name = "soulx_native_asr"
 
     def __init__(self, semantic):

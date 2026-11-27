@@ -1,4 +1,4 @@
-"""Keep ordered per-session runtime events for UI and diagnostics."""
+"""按会话保存有序运行事件，供界面展示和诊断。"""
 
 from threading import RLock
 from typing import Any, Dict, List, Optional
@@ -7,7 +7,7 @@ from ..domain.messages import RuntimeEvent
 
 
 class EventStore:
-    """Keep ordered bounded events for a single session and cursor-based reads."""
+    """保存单会话有界事件序列，并支持按游标读取。"""
     def __init__(self, session_id: str, capacity: int = 2000) -> None:
         self.session_id = session_id
         self.capacity = capacity

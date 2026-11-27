@@ -1,4 +1,4 @@
-"""Start the configured HTTP service from the command line."""
+"""从命令行启动已配置的 HTTP 服务。"""
 
 import argparse
 from pathlib import Path

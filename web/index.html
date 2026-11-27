@@ -12,7 +12,7 @@
       <div>
       <p class="eyebrow">FULL-DUPLEX RUNTIME · SOULX STATE MODEL</p>
         <h1>全双工语音运行系统</h1>
-        <p class="subtitle">音频、模型五态、服务判定与系统动作、Agent 回复按同一时间轴查看</p>
+        <p class="subtitle">音频、模型五态、SoulX 服务结果、系统动作和 Agent 回复按同一时间轴查看</p>
       </div>
       <div class="connection"><i></i><span id="connectionText">正在初始化</span></div>
     </header>
@@ -37,7 +37,7 @@
         <label class="file-picker">本地 WAV <input id="wavFile" type="file" accept="audio/wav,.wav"></label>
         <button id="uploadWav" disabled>加载本地音频</button>
         <label>模型输入尾部静音 <input id="inputTailSilenceMs" type="number" min="0" max="5000" step="80" value="0" aria-label="输入结束后实际送入模型的静音，毫秒"> ms</label>
-        <label>时间轴留白 <input id="timelineTailMs" type="number" min="0" max="5000" step="80" value="160" aria-label="音频结束后的纯展示留白，毫秒"> ms</label><span id="wavStatus">选择音频后按块运行模型并显示五态</span>
+        <label>时间轴留白 <input id="timelineTailMs" type="number" min="0" max="5000" step="50" value="200" aria-label="音频结束后的纯展示留白，毫秒"> ms</label><span id="wavStatus">选择音频后按块运行模型并显示五态</span>
       </div>
       <div class="trace-summary"><div><small>音频输入</small><strong id="traceInputSummary">未开始</strong></div><div><small>流式五态</small><strong id="traceSemanticSummary">模型未接入</strong></div><div><small>最近系统动作</small><strong id="traceDecisionSummary">—</strong></div><div><small>Agent 状态</small><strong id="traceAgentSummary">LISTENING</strong></div></div>
       <div class="trace-layout">
@@ -48,7 +48,8 @@
             <div class="trace-lane audio-lane"><span class="lane-label">输入音频</span><div id="traceAudio" class="lane-track"><canvas id="traceWaveform" aria-label="输入音频波形；振幅反映声音强弱"></canvas></div></div>
             <div class="trace-lane"><span class="lane-label">样本标注</span><div id="traceGroundTruth" class="lane-track"></div></div>
             <div class="trace-lane"><span class="lane-label">模型五态</span><div id="traceState" class="lane-track"></div></div>
-            <div class="trace-lane"><span class="lane-label">模型判定 / 系统动作</span><div id="traceDecision" class="lane-track"></div></div>
+            <div class="trace-lane"><span class="lane-label">SoulX 服务结果</span><div id="traceService" class="lane-track"></div></div>
+            <div class="trace-lane"><span class="lane-label">系统动作</span><div id="traceDecision" class="lane-track"></div></div>
             <div class="trace-lane"><span class="lane-label">Agent 状态</span><div id="traceAgent" class="lane-track"></div></div>
           </div>
           <div class="trace-scale"><span id="traceStart">0 s</span><span id="traceDuration">0.00 s</span></div>

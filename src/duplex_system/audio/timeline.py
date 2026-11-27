@@ -1,7 +1,7 @@
-"""Maintain source-audio sample positions independently of wall-clock request timing."""
+"""独立于请求墙钟时间维护原始音频的样本位置。"""
 
 class AudioTimeline:
-    """Count source samples so frame timestamps do not depend on request wall time."""
+    """累计原始音频样本数，使音频帧时间戳不依赖请求到达时间。"""
     def __init__(self, sample_rate: int) -> None:
         self.sample_rate = sample_rate
         self.total_samples = 0

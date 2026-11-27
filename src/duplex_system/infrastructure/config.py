@@ -1,4 +1,4 @@
-"""Read profiles and component JSON, publish effective config, and persist editable switches."""
+"""读取组合与组件 JSON，提供生效配置并持久化可编辑开关。"""
 
 import json
 import os
@@ -10,7 +10,7 @@ from typing import Any, Dict
 
 @dataclass
 class RuntimeConfig:
-    """Resolved profile plus component configs used to build a session."""
+    """用于创建会话的已解析组合配置及组件配置。"""
     root: Path
     system: Dict[str, Any]
     profile: Dict[str, Any]
@@ -87,7 +87,7 @@ def public_config(config: RuntimeConfig) -> Dict[str, Any]:
 
 
 def persist_turn_policy(config: RuntimeConfig, values: Dict[str, Any]) -> str:
-    """Atomically persist the already-validated active turn policy."""
+    """原子写入已经校验的当前话轮策略。"""
     policy_name = config.profile["policies"]["turn"]
     path = config.root / "config" / "policies" / f"{policy_name}.json"
     encoded = json.dumps(values, ensure_ascii=False, indent=2) + "\n"

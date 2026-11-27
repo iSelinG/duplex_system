@@ -1,4 +1,4 @@
-"""Expose local HTTP routes for sessions, audio, strategy settings, events, and samples."""
+"""提供会话、音频、策略配置、事件与示例音频的本地 HTTP 接口。"""
 
 import json
 import mimetypes
@@ -15,7 +15,7 @@ from .codec import decode_json, validate_pcm_packet
 
 
 class DuplexHttpServer(ThreadingHTTPServer):
-    """Threaded local HTTP server holding configuration, sessions, and sample catalog."""
+    """保存配置、会话与示例音频目录的多线程本地 HTTP 服务。"""
     def __init__(self, address, handler, config: RuntimeConfig, web_root: Path) -> None:
         super().__init__(address, handler)
         self.config = config
@@ -24,7 +24,7 @@ class DuplexHttpServer(ThreadingHTTPServer):
 
 
 class RequestHandler(BaseHTTPRequestHandler):
-    """Route HTTP requests to one session and serialize errors as JSON."""
+    """将 HTTP 请求路由到对应会话，并以 JSON 返回错误。"""
     server: DuplexHttpServer
 
     def log_message(self, fmt: str, *args) -> None:

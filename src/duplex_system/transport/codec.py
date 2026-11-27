@@ -1,4 +1,4 @@
-"""Validate and serialize HTTP payloads at the transport boundary."""
+"""在传输边界校验并序列化 HTTP 数据。"""
 
 import json
 from typing import Any, Dict

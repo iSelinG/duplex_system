@@ -1,4 +1,4 @@
-"""Emit deterministic LLM text events and cancellation/failure behavior for system tests."""
+"""为系统测试产生可复现的 LLM 文本、取消与失败事件。"""
 
 from threading import Event, Lock
 from typing import Iterable
@@ -8,7 +8,7 @@ from ...domain.states import LlmState
 
 
 class StreamingLlmMock:
-    """Emit reproducible text deltas and cancellation/failure states; no real language model."""
+    """产生可复现的文本增量、取消和失败状态；这里不调用真实语言模型。"""
     name = "streaming_text_mock"
 
     def __init__(self, queued_ms: int, first_token_ms: int, chunk_ms: int, response_template: str) -> None:

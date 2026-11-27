@@ -1,4 +1,4 @@
-"""Split completed assistant text into ordered TTS segments."""
+"""将已完成的助手文本切分为有序 TTS 片段。"""
 
 from typing import List
 from uuid import uuid4
@@ -7,7 +7,7 @@ from ..domain.messages import SpeakableText
 
 
 class TextSegmenter:
-    """Create stable ordered text segments from a completed assistant answer."""
+    """从完整助手回复生成序号稳定的文本片段。"""
     def __init__(self, max_characters: int = 80) -> None:
         self.max_characters = max(8, max_characters)
 

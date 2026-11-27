@@ -1,10 +1,10 @@
-"""Track server-side playback state and reject invalid playback transitions."""
+"""维护服务端播放状态，并拒绝无效的播放状态转换。"""
 
 from ..domain.states import PlaybackState
 
 
 class PlaybackGateway:
-    """Owns server-side knowledge of client playback and produces no policy decisions."""
+    """保存客户端播放回执在服务端的状态，不负责策略决策。"""
 
     def __init__(self) -> None:
         self.state = PlaybackState.IDLE

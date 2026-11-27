@@ -1,4 +1,4 @@
-"""Run mock/real LLM and TTS ports in an asynchronous response task with response-ID isolation."""
+"""在异步回答任务中调用模拟或真实 LLM/TTS，并按回答 ID 隔离回调。"""
 
 from threading import Event, RLock, Thread
 from typing import Any, Callable, Dict, Optional
@@ -14,7 +14,7 @@ EventCallback = Callable[[str, str, Dict[str, Any], Optional[str]], None]
 
 
 class ResponsePipeline:
-    """Run LLM and TTS asynchronously while binding every callback to a response ID."""
+    """异步运行 LLM 和 TTS，并把每次回调绑定到对应回答 ID。"""
     def __init__(self, llm: LlmPort, tts: TtsPort, segmenter: TextSegmenter, emit: EventCallback) -> None:
         self.llm = llm
         self.tts = tts
@@ -146,7 +146,7 @@ class ResponsePipeline:
         self.tts_cancel.set()
 
     def report_playback_progress(self, progress: PlaybackProgress) -> bool:
-        """Forward confirmed player progress to the LLM implementation for context/history handling."""
+        """把已确认的播放进度转给 LLM 实现，以便更新上下文与历史。"""
         with self._lock:
             if progress.response_id != self.response_id:
                 return False
