@@ -1,0 +1,14 @@
+{
+  "name": "mock_full_duplex",
+  "transport": "browser_http",
+  "components": {
+    "acoustic_vad": "acoustic_energy",
+    "semantic_turn": "semantic_scripted",
+    "asr": "asr_manual",
+    "llm": "llm_mock",
+    "tts": "tts_mock"
+  },
+  "policies": {
+    "turn": "default_turn"
+  }
+}

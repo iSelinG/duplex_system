@@ -1,0 +1,15 @@
+[project]
+name = "duplex-system"
+version = "0.1.0"
+description = "Extensible full-duplex speech runtime"
+requires-python = ">=3.9"
+
+[project.scripts]
+duplex-system = "duplex_system.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

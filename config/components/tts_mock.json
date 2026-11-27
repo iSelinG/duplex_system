@@ -1,0 +1,8 @@
+{
+  "name": "pcm_stream_mock",
+  "sample_rate": 16000,
+  "first_chunk_ms": 180,
+  "chunk_duration_ms": 80,
+  "audio_duration_ms": 1280,
+  "tone_hz": 440
+}

@@ -1,0 +1,15 @@
+{
+  "name": "state_only_mock",
+  "transport": "browser_http",
+  "response_enabled": false,
+  "components": {
+    "acoustic_vad": "acoustic_energy",
+    "semantic_turn": "semantic_scripted",
+    "asr": "asr_none",
+    "llm": "llm_mock",
+    "tts": "tts_mock"
+  },
+  "policies": {
+    "turn": "default_turn"
+  }
+}

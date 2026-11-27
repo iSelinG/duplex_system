@@ -1,0 +1,14 @@
+{
+  "name": "soulx_local",
+  "transport": "browser_http",
+  "components": {
+    "acoustic_vad": "acoustic_energy",
+    "semantic_turn": "semantic_soulx_local",
+    "asr": "asr_soulx_native",
+    "llm": "llm_mock",
+    "tts": "tts_mock"
+  },
+  "policies": {
+    "turn": "default_turn"
+  }
+}

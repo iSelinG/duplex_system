@@ -1,0 +1,12 @@
+{
+  "name": "soulx_local",
+  "model_config": "config/models/soulx_local.yaml",
+  "device": "cpu",
+  "chunk_ms": 160,
+  "inference": {
+    "enable_far_field_filter": true,
+    "enable_boundary_rejudge": true,
+    "enable_incomplete_wait": true,
+    "enable_idle_history_reset": true
+  }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "name": "complete_real_001.wav",
+    "channels": 1,
+    "rate": 16000,
+    "frames": 52096,
+    "duration_s": 3.256,
+    "sha256": "2d44a9103574c4477057cf78158716233ba4af2ef3fdef06bd2297221f061d7e",
+    "source": "https://huggingface.co/datasets/ASLP-lab/Easy-Turn-Testset/resolve/main/testset/complete/real/complete_real_001.wav"
+  },
+  {
+    "name": "incomplete_real_001.wav",
+    "channels": 1,
+    "rate": 16000,
+    "frames": 39680,
+    "duration_s": 2.48,
+    "sha256": "625e5ed716642e8fe155b7beb43e8f10c4b9e1a710df2d6abcfd66444a9fe372",
+    "source": "https://huggingface.co/datasets/ASLP-lab/Easy-Turn-Testset/resolve/main/testset/incomplete/real/incomplete_real_001.wav"
+  },
+  {
+    "name": "backchannel_real_001.wav",
+    "channels": 1,
+    "rate": 16000,
+    "frames": 18000,
+    "duration_s": 1.125,
+    "sha256": "887b8c992b2e80f0cc204a6a604b3af024505e445d41d18e24380d92a85d010e",
+    "source": "https://huggingface.co/datasets/ASLP-lab/Easy-Turn-Testset/resolve/main/testset/backchannel/real/backchannel_real_001.wav"
+  }
+]

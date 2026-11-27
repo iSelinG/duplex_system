@@ -1,0 +1,10 @@
+{
+  "name": "browser_http_pcm16",
+  "sample_rate": 16000,
+  "channels": 1,
+  "sample_format": "pcm_s16le",
+  "tail_silence_ms": 0,
+  "max_packet_bytes": 131072,
+  "max_wav_bytes": 33554432,
+  "event_poll_ms": 250
+}

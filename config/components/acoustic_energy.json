@@ -1,0 +1,6 @@
+{
+  "name": "energy_acoustic_mock",
+  "frame_samples": 512,
+  "speech_threshold": 0.018,
+  "speech_end_frames": 6
+}

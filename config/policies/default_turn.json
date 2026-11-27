@@ -1,0 +1,11 @@
+{
+  "name": "default_turn_policy",
+  "incomplete_timeout_ms": 2000,
+  "incomplete_timeout_enabled": false,
+  "complete_grace_period_ms": 0,
+  "allow_complete_without_nonidle": false,
+  "backchannel_interrupts": false,
+  "nonidle_interrupts_response": true,
+  "invalid_transition_action": "diagnose",
+  "history_commit_mode": "none"
+}

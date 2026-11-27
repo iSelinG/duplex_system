@@ -1,0 +1,5 @@
+{
+  "server": {"host": "127.0.0.1", "port": 8765},
+  "session": {"event_capacity": 2000},
+  "default_profile": "soulx_local"
+}

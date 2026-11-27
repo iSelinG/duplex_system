@@ -1,0 +1,7 @@
+{
+  "name": "streaming_text_mock",
+  "queued_ms": 120,
+  "first_token_ms": 280,
+  "chunk_ms": 120,
+  "response_template": "我听到了：{prompt}"
+}

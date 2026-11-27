@@ -1,0 +1,226 @@
+[
+  {
+    "id": "I01",
+    "name": "输入解码与重采样",
+    "group": "输入准备",
+    "origin": "音频入口；两模型前置",
+    "status": "已实现：WAV 解码与统一 PCM 输入；麦克风浏览器侧重采样",
+    "control": "配置文件"
+  },
+  {
+    "id": "I02",
+    "name": "文件送入节奏",
+    "group": "输入准备",
+    "origin": "音频入口",
+    "status": "未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I03",
+    "name": "文件尾部静音",
+    "group": "输入准备",
+    "origin": "文件入口；Streaming CLI 亦有 `trailing_silence`",
+    "status": "未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I04",
+    "name": "编码窗口初始填充",
+    "group": "模型输入与起点",
+    "origin": "各模型音频编码缓存",
+    "status": "SoulX 原生运行",
+    "control": "只读"
+  },
+  {
+    "id": "I05",
+    "name": "特征提取 padding",
+    "group": "模型输入与起点",
+    "origin": "两模型 WhisperVQ 特征提取",
+    "status": "SoulX 原生运行",
+    "control": "只读"
+  },
+  {
+    "id": "I06",
+    "name": "起点 pre-roll",
+    "group": "模型输入与起点",
+    "origin": "Streaming Silero 路径；SoulX 服务另有历史回补",
+    "status": "SoulX 原生历史回补；Streaming 未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I07",
+    "name": "Silero 起点门控",
+    "group": "模型输入与起点",
+    "origin": "Streaming 标准 Runtime",
+    "status": "Streaming 未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I08",
+    "name": "首个 Nonidle 能量过滤",
+    "group": "模型输入与起点",
+    "origin": "SoulX 在线服务",
+    "status": "SoulX 原生运行；过滤分支可开关，能量阈值见模型 YAML",
+    "control": "模型配置 + SoulX 推理开关"
+  },
+  {
+    "id": "I09",
+    "name": "音频 code 到 LLM 向量",
+    "group": "模型输入与起点",
+    "origin": "SoulX Codebook+Projector；Streaming 扩展 embedding",
+    "status": "SoulX 原生运行；模型内部 Codebook/Projector",
+    "control": "只读"
+  },
+  {
+    "id": "I10",
+    "name": "状态文本条件与 ASR 修订",
+    "group": "模型输入与起点",
+    "origin": "SoulX 内部级联 ASR、EOS、KV checkpoint",
+    "status": "SoulX 内部级联 ASR 与 KV 修订运行中",
+    "control": "只读"
+  },
+  {
+    "id": "I11",
+    "name": "合法后继集合",
+    "group": "状态解码与修正",
+    "origin": "Streaming 标准解码",
+    "status": "Streaming 未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I12",
+    "name": "低置信度状态修正",
+    "group": "状态解码与修正",
+    "origin": "Streaming 标准解码",
+    "status": "Streaming 未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I13",
+    "name": "Silero 起点首步保护",
+    "group": "状态解码与修正",
+    "origin": "Streaming 标准 Runtime",
+    "status": "Streaming 未接入",
+    "control": "只读"
+  },
+  {
+    "id": "I14",
+    "name": "SoulX 边界二态重判",
+    "group": "状态解码与修正",
+    "origin": "SoulX 状态服务/批式入口",
+    "status": "SoulX 原生运行；边界重判可开关，max_mistake_num 可配置",
+    "control": "SoulX 推理开关 + 模型配置"
+  },
+  {
+    "id": "I15",
+    "name": "Incomplete 原生等待",
+    "group": "模型端点与轮次",
+    "origin": "SoulX 在线服务 / Streaming Runtime",
+    "status": "SoulX 原生等待可开关；max_wait_num 可配置",
+    "control": "SoulX 推理开关 + 模型配置"
+  },
+  {
+    "id": "I16",
+    "name": "正常 Complete 端点",
+    "group": "模型端点与轮次",
+    "origin": "两模型运行时",
+    "status": "SoulX 原生 speak 端点运行",
+    "control": "只读"
+  },
+  {
+    "id": "I17",
+    "name": "长空闲重置",
+    "group": "模型端点与轮次",
+    "origin": "SoulX 服务历史长度 / Streaming Force Reset",
+    "status": "SoulX 原生长 Idle 历史清理可开关；history_len 阈值固定",
+    "control": "SoulX 推理开关"
+  },
+  {
+    "id": "I18",
+    "name": "Backchannel/Unknown 特殊分支",
+    "group": "模型端点与轮次",
+    "origin": "SoulX 服务；Streaming 标准候选",
+    "status": "SoulX 原生分支运行；对话工程未接入 Backchannel 动作",
+    "control": "只读"
+  },
+  {
+    "id": "I19",
+    "name": "Round Resume",
+    "group": "模型端点与轮次",
+    "origin": "Streaming 代码中的快照恢复",
+    "status": "Streaming 未接入；其标准跨段恢复不可用",
+    "control": "只读"
+  },
+  {
+    "id": "I20",
+    "name": "系统端点兜底",
+    "group": "模型端点与轮次",
+    "origin": "本工程，仅无原生端点的新模型",
+    "status": "当前模型自带端点，不启用系统兜底",
+    "control": "只读"
+  },
+  {
+    "id": "E01",
+    "name": "回答 ASR 来源与终稿等待",
+    "group": "会话动作",
+    "origin": "SoulX 对外文本或外部 ASR；本工程会话",
+    "status": "SoulX 最终 ASR 已接入回答文本路径",
+    "control": "只读"
+  },
+  {
+    "id": "E02",
+    "name": "插话触发及停止",
+    "group": "会话动作",
+    "origin": "SoulX 对话应用 / 本工程",
+    "status": "已接入：SoulX nonidle 可触发；可配置",
+    "control": "会话开关"
+  },
+  {
+    "id": "E03",
+    "name": "附和是否接管",
+    "group": "会话动作",
+    "origin": "本工程；SoulX 应用部分过滤代码被注释",
+    "status": "当前 SoulX 服务未向对话工程暴露 Backchannel 动作",
+    "control": "无效于当前组合"
+  },
+  {
+    "id": "E04",
+    "name": "旧任务迟到输出隔离",
+    "group": "会话动作",
+    "origin": "本工程任务执行",
+    "status": "已按 response ID 过滤后端旧 LLM/TTS 输出；浏览器跨会话隔离仍需验证",
+    "control": "只读"
+  },
+  {
+    "id": "E05",
+    "name": "回答文本分段与 TTS 队列",
+    "group": "回答与运行",
+    "origin": "SoulX 对话应用 / 本工程",
+    "status": "Mock LLM/TTS 分段与浏览器播放已实现；非真实流式 LLM",
+    "control": "只读"
+  },
+  {
+    "id": "E06",
+    "name": "播放历史提交",
+    "group": "回答与运行",
+    "origin": "SoulX 应用时长比例估计 / 本工程目标",
+    "status": "可选按已播时长比例估计并提交会话内助手历史；无片段级确认",
+    "control": "工程配置：history_commit_mode"
+  },
+  {
+    "id": "E07",
+    "name": "组件故障与输入异常",
+    "group": "回答与运行",
+    "origin": "服务/文件/ASR/LLM/TTS/播放",
+    "status": "基础 HTTP/音频异常有明确错误；组件故障策略未完整配置",
+    "control": "只读"
+  },
+  {
+    "id": "E08",
+    "name": "会话空闲清理",
+    "group": "回答与运行",
+    "origin": "SoulX 服务连接生命周期 / 本工程",
+    "status": "当前会话无 TTL 清理",
+    "control": "只读"
+  }
+]

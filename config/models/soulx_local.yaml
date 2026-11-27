@@ -1,0 +1,25 @@
+model_config:
+  task: state_prediction
+  glm_tokenizer_path: /Users/iselin/code/FullDuplex/duplex_system/models/soulx/glm-4-voice-tokenizer
+  model_name: /Users/iselin/code/FullDuplex/duplex_system/models/soulx/Qwen3-0.6B-expand_vocab_v2
+  init_ckpt_path_lora: /Users/iselin/code/FullDuplex/duplex_system/models/soulx/SoulX-Duplug-0.6B-Bilingual.pth
+  llm_dim: 1024
+  enable_lora: true
+  lora_r: 32
+  lora_alpha: 64
+infer_config:
+  seed: 42
+  device: cpu
+  precision: fp32
+  max_wait_num: 8
+  max_mistake_num: 3
+  far_field_threshold: 0.02
+  developer_mode: false
+  input:
+    chunk_size: 2560
+    audio_back_size: 15360
+    audio_ahead_size: 640
+    sample_rate: 16000
+    chunk_token_len_small: 2
+  asr:
+    model_name: paraformer

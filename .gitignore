@@ -1,0 +1,4 @@
+.venv-soulx/
+models/soulx/
+__pycache__/
+*.pyc
