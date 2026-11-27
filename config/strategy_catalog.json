@@ -222,5 +222,69 @@
     "origin": "SoulX 服务连接生命周期 / 本工程",
     "status": "当前会话无 TTL 清理",
     "control": "只读"
+  },
+  {
+    "id": "P01",
+    "name": "SoulX 服务端点对齐",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · soulx_service_alignment",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P02",
+    "name": "弱 Idle 修正",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · idle_min_probability",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P03",
+    "name": "弱 Nonidle 修正",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · nonidle_min_probability",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P04",
+    "name": "弱 Complete 修正",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · complete_min_probability",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P05",
+    "name": "弱 Incomplete 修正",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · incomplete_min_probability",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P06",
+    "name": "弱 Backchannel 修正",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · backchannel_min_probability",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P07",
+    "name": "Nonidle 连续步确认",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · nonidle_confirm_steps",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
+  },
+  {
+    "id": "P08",
+    "name": "对外五态合法转移约束",
+    "group": "对外五态后处理",
+    "origin": "本工程 domain/semantic_postprocess.py · legal_transition_mode",
+    "status": "已实现：从 config/policies/default_semantic_vad.json 读取；新会话生效",
+    "control": "配置文件"
   }
 ]

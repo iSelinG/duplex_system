@@ -70,6 +70,26 @@ class StateStep:
 
 
 @dataclass(frozen=True)
+class SemanticVadOutput:
+    """语义 VAD 的对外结果：每个模型步骤输出一个最终五态。
+
+    model_state 是模型原生后处理后的状态；state 是本服务配置策略后的最终状态。
+    raw_state、概率和原因供诊断，外部消费者只需 state 与音频时间。
+    """
+
+    raw_state: str
+    model_state: SemanticState
+    state: SemanticState
+    probabilities: Dict[str, float]
+    score_scope: str
+    reasons: Tuple[str, ...]
+    model_name: str
+    audio_start_ms: Optional[float]
+    audio_end_ms: float
+    observed_at_ms: Optional[float]
+
+
+@dataclass(frozen=True)
 class TranscriptEvent:
     """可选的用户语音中间或最终转写。
 

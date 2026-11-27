@@ -7,6 +7,7 @@ from .components import EnergyAcousticVadMock, ManualTranscriptMock, NoTranscrip
 from .application import AudioPipeline, PlaybackGateway, ResponsePipeline, SessionApplication, TextSegmenter
 from .audio import AudioIngress
 from .domain.turn_engine import TurnEngine, TurnSettings
+from .domain.semantic_postprocess import SemanticPostprocessSettings, SemanticVadPostprocessor
 from .infrastructure.config import RuntimeConfig
 from .infrastructure.config import persist_semantic_inference, persist_turn_policy
 from .infrastructure.event_store import EventStore
@@ -94,6 +95,7 @@ def build_session(config: RuntimeConfig) -> SessionApplication:
         policy_config_path=policy_path,
         persist_inference=lambda values: persist_semantic_inference(config, values),
         inference_config_path=inference_path if config.semantic_turn.get("name") == "soulx_local" else "",
+        semantic_postprocessor=SemanticVadPostprocessor(SemanticPostprocessSettings.from_dict(config.semantic_postprocess or {})),
     )
     holder["session"] = session
     return session

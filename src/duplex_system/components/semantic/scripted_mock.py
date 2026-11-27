@@ -32,7 +32,7 @@ class ScriptedSemanticTurnMock:
             audio_end_ms=audio_end_ms,
             model_name=self.name,
             model_version=self.model_version,
-            score_scope="unavailable",
+            score_scope="five_state_candidates",
         )
 
     def reset(self) -> None:

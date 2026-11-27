@@ -5,7 +5,7 @@ import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 @dataclass
@@ -21,6 +21,7 @@ class RuntimeConfig:
     llm: Dict[str, Any]
     tts: Dict[str, Any]
     turn_policy: Dict[str, Any]
+    semantic_postprocess: Optional[Dict[str, Any]] = None
 
 
 def _read(path: Path) -> Dict[str, Any]:
@@ -47,6 +48,7 @@ def load_config(project_root: Path, profile_name: str = "") -> RuntimeConfig:
         llm=_read(config_root / "components" / f"{components['llm']}.json"),
         tts=_read(config_root / "components" / f"{components['tts']}.json"),
         turn_policy=_read(config_root / "policies" / f"{profile['policies']['turn']}.json"),
+        semantic_postprocess=_read(config_root / "policies" / f"{profile['policies'].get('semantic_vad', 'default_semantic_vad')}.json"),
     )
 
 
@@ -82,6 +84,7 @@ def public_config(config: RuntimeConfig) -> Dict[str, Any]:
             "tts": config.tts,
         },
         "turn_policy": config.turn_policy,
+        "semantic_postprocess": config.semantic_postprocess or {},
         "policy_schema": {"mutable_fields": mutable, "scope": "session_or_config", "persist_supported": True},
     }
 

@@ -128,8 +128,8 @@ class HttpApiTest(unittest.TestCase):
     def test_strategy_catalog_is_complete(self) -> None:
         status, result = self.request("GET", "/api/strategies")
         self.assertEqual(status, 200)
-        self.assertEqual(len(result), 28)
-        self.assertEqual({row["id"] for row in result}, {f"I{i:02}" for i in range(1,21)} | {f"E{i:02}" for i in range(1,9)})
+        self.assertEqual(len(result), 36)
+        self.assertEqual({row["id"] for row in result}, {f"I{i:02}" for i in range(1,21)} | {f"E{i:02}" for i in range(1,9)} | {f"P{i:02}" for i in range(1,9)})
 
     def test_profile_can_be_selected_per_session(self) -> None:
         body = json.dumps({"profile": "state_only_mock", "initial_agent_state": "listening"}).encode()

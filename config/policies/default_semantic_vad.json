@@ -1,0 +1,10 @@
+{
+  "soulx_service_alignment": true,
+  "legal_transition_mode": "off",
+  "nonidle_confirm_steps": 1,
+  "idle_min_probability": 0.0,
+  "nonidle_min_probability": 0.0,
+  "complete_min_probability": 0.0,
+  "incomplete_min_probability": 0.0,
+  "backchannel_min_probability": 0.0
+}

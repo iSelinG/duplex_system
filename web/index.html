@@ -12,7 +12,7 @@
       <div>
       <p class="eyebrow">FULL-DUPLEX RUNTIME · SOULX STATE MODEL</p>
         <h1>全双工语音运行系统</h1>
-        <p class="subtitle">音频、模型五态、SoulX 服务结果、系统动作和 Agent 回复按同一时间轴查看</p>
+        <p class="subtitle">音频、模型原生状态、后处理五态、系统动作和 Agent 回复按同一时间轴查看</p>
       </div>
       <div class="connection"><i></i><span id="connectionText">正在初始化</span></div>
     </header>
@@ -20,7 +20,7 @@
     <section class="pipeline" aria-label="系统架构">
       <article data-stage="audio"><b>01</b><span>音频接入<small>PCM · 16 kHz</small></span></article>
       <article data-stage="acoustic"><b>02</b><span>声学活动观察<small>energy mock · 非 Silero</small></span></article>
-      <article data-stage="semantic"><b>03</b><span>语义五态<small>独立模型输出</small></span></article>
+      <article data-stage="semantic"><b>03</b><span>语义 VAD 五态<small>模型证据 → 可配置后处理</small></span></article>
       <article data-stage="turn"><b>04</b><span>话轮协调<small>策略与动作</small></span></article>
       <article data-stage="llm"><b>05</b><span>LLM<small>流式文本</small></span></article>
       <article data-stage="tts"><b>06</b><span>TTS / 播放<small>流式 PCM</small></span></article>
@@ -28,7 +28,7 @@
 
     <section class="trace-panel panel" aria-label="音频与对话时间轴">
       <div class="panel-head">
-        <div><h2>音频与对话时间轴</h2><p>状态区间按所选模型的实际输出时间映射到原始音频；系统动作与 Agent 状态单独显示</p></div>
+        <div><h2>音频与对话时间轴</h2><p>五态区间来自后处理实际输出；原始模型结果、系统动作与 Agent 状态分开记录</p></div>
         <span class="trace-badge">模型未接入</span>
       </div>
       <div class="trace-input-bar">
@@ -47,7 +47,7 @@
           <div class="trace-lanes">
             <div class="trace-lane audio-lane"><span class="lane-label">输入音频</span><div id="traceAudio" class="lane-track"><canvas id="traceWaveform" aria-label="输入音频波形；振幅反映声音强弱"></canvas></div></div>
             <div class="trace-lane"><span class="lane-label">样本标注</span><div id="traceGroundTruth" class="lane-track"></div></div>
-            <div class="trace-lane"><span class="lane-label">模型五态</span><div id="traceState" class="lane-track"></div></div>
+            <div class="trace-lane"><span class="lane-label">语义 VAD 输出五态</span><div id="traceState" class="lane-track"></div></div>
             <div class="trace-lane"><span class="lane-label">SoulX 服务结果</span><div id="traceService" class="lane-track"></div></div>
             <div class="trace-lane"><span class="lane-label">系统动作</span><div id="traceDecision" class="lane-track"></div></div>
             <div class="trace-lane"><span class="lane-label">Agent 状态</span><div id="traceAgent" class="lane-track"></div></div>
@@ -57,6 +57,11 @@
         </div>
         <aside class="trace-inspector"><h3>游标附近的状态与动作</h3><p id="traceSelectedTime">0.00 s</p><div id="traceSelectedEvents" class="trace-selected">尚无事件</div></aside>
       </div>
+    </section>
+
+    <section class="panel" aria-label="语义 VAD 后处理配置">
+      <div class="panel-head"><div><h2>语义 VAD 对外五态后处理</h2><p>只读展示当前会话生效值；修改 config/policies/default_semantic_vad.json 后新建会话生效。模型原生推理开关位于下方。</p></div></div>
+      <pre id="semanticPostprocessConfig">读取中</pre>
     </section>
 
     <section class="panel initial-agent-panel"><div><h2>运行组合与 Agent 开场</h2><p>选择已注册配置并新建会话。Agent“正在说话”会启动 Mock TTS，用户 Nonidle 可测试打断。</p></div><div class="initial-agent-controls"><label for="profileSelect">模型组合</label><select id="profileSelect" aria-label="选择模型组合"></select><label for="initialAgentState">Agent 初始状态</label><select id="initialAgentState"><option value="listening">未说话（默认）</option><option value="speaking">正在说话</option></select><button id="newSessionWithAgent">按选择新建会话</button></div></section>
@@ -144,7 +149,7 @@
       <article class="panel events-panel">
         <div class="panel-head">
           <div><h2>运行事件</h2><p>原始模型事件、策略动作和组件状态保留独立来源</p></div>
-          <div class="event-tools"><select id="eventFilter"><option value="">全部来源</option><option>semantic_turn</option><option>policy</option><option>command_executor</option><option>asr</option><option>agent</option><option>llm</option><option>tts</option><option>playback</option><option>acoustic_vad</option></select><button id="clearEvents">清空显示</button></div>
+          <div class="event-tools"><select id="eventFilter"><option value="">全部来源</option><option>semantic_turn</option><option>semantic_vad</option><option>model_service</option><option>policy</option><option>command_executor</option><option>asr</option><option>agent</option><option>llm</option><option>tts</option><option>playback</option><option>acoustic_vad</option></select><button id="clearEvents">清空显示</button></div>
         </div>
         <div id="events" class="events"></div>
       </article>

@@ -9,6 +9,7 @@
     "tts": "tts_mock"
   },
   "policies": {
-    "turn": "default_turn"
+    "turn": "default_turn",
+    "semantic_vad": "default_semantic_vad"
   }
 }

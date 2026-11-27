@@ -24,7 +24,8 @@ const ui = {
   traceSelectedTime: document.getElementById('traceSelectedTime'), traceSelectedEvents: document.getElementById('traceSelectedEvents'),
   traceAudio: document.getElementById('traceAudio'), traceWaveform: document.getElementById('traceWaveform'), traceGroundTruth: document.getElementById('traceGroundTruth'), traceState: document.getElementById('traceState'),
   traceService: document.getElementById('traceService'), traceDecision: document.getElementById('traceDecision'), traceAgent: document.getElementById('traceAgent'),
-  traceReply: document.getElementById('traceReply'), traceHistory: document.getElementById('traceHistory'), strategyCatalog: document.getElementById('strategyCatalog')
+  traceReply: document.getElementById('traceReply'), traceHistory: document.getElementById('traceHistory'), strategyCatalog: document.getElementById('strategyCatalog'),
+  semanticPostprocessConfig: document.getElementById('semanticPostprocessConfig')
 };
 
 let sessionId = '', lastSequence = 0, pollTimer = null;
@@ -65,6 +66,7 @@ function applySnapshot(snapshot) {
   ui.generated.textContent = snapshot.last_assistant_text || '等待生成…';
   ui.traceReply.textContent = snapshot.last_assistant_text || '尚未生成回复';
   ui.traceHistory.textContent = snapshot.assistant_history?.length ? snapshot.assistant_history.join('  /  ') : '暂无';
+  ui.semanticPostprocessConfig.textContent = JSON.stringify(snapshot.semantic_postprocess||{}, null, 2);
   if(snapshot.last_policy_trigger?.commands?.length)ui.traceDecisionSummary.textContent=snapshot.last_policy_trigger.commands.map(x=>actionLabel(x.type)).filter(Boolean).join(' · ')||'无系统动作';
   traceAudioEndMs = Math.max(traceAudioEndMs, Number(snapshot.audio_time_ms)||0);
   traceDurationMs = Math.max(traceDurationMs, Number(snapshot.audio_time_ms)||0, 1000);
@@ -105,7 +107,7 @@ function addEvents(events=[]) {
 }
 function traceLabel(event){
   const p=event.payload||{};
-  if(event.event_type==='semantic_turn.predicted')return `${p.state||'state'} · ${p.model||'model'}`;
+  if(event.event_type==='semantic_vad.output')return `${p.state||'state'} · 模型 ${p.model_state||'—'} · ${p.reasons?.join('、')||'未修正'}`;
   if(event.event_type==='model_service.action')return `SoulX 服务 ${p.state||'idle'}（原生五态 ${p.native_state||'—'}）`;
   if(event.event_type==='command.completed')return actionLabel(p.command)||'系统命令';
   if(event.event_type==='agent.state_changed')return String(p.state||'listening').toUpperCase();
@@ -116,13 +118,13 @@ function traceLabel(event){
 }
 function traceLane(event){
   if(event.event_type==='audio.frame'||event.event_type==='audio.wav_decoded'||event.event_type==='audio.input_ended'||event.event_type==='audio.tail_silence_added')return 'audio';
-  if(event.event_type==='semantic_turn.predicted')return 'state';
+  if(event.event_type==='semantic_vad.output')return 'state';
   if(event.event_type==='model_service.action')return 'service';
   if(event.event_type==='command.completed'&&['start_llm','cancel_llm','cancel_tts','stop_playback'].includes(event.payload?.command))return 'decision';
   if(event.event_type==='agent.state_changed')return 'agent';
   return null;
 }
-function tracePosition(event, eventAxis){if(eventAxis)return Math.max(1,Number(event.sequence||1))*160;if(event.event_type==='semantic_turn.predicted')return Math.max(0,Number(event.payload?.audio_end_ms)||0);if(event.event_type==='audio.tail_silence_added')return Math.max(0,Number(event.payload?.source_end_ms)||0);return Math.max(0,Number(event.audio_time_ms)||0);}
+function tracePosition(event, eventAxis){if(eventAxis)return Math.max(1,Number(event.sequence||1))*160;if(event.event_type==='semantic_vad.output')return Math.max(0,Number(event.payload?.audio_end_ms)||0);if(event.event_type==='audio.tail_silence_added')return Math.max(0,Number(event.payload?.source_end_ms)||0);return Math.max(0,Number(event.audio_time_ms)||0);}
 function renderTrace(){
   if(!ui.traceCursor)return;
   const eventAxis=traceAudioEndMs===0&&waveformSampleCount===0;
@@ -187,7 +189,7 @@ function renderTrace(){
       drawnStopGroups.add(key);stopGroup=groupedStops.get(key)||[event];
     }
     mark.type='button';mark.className=`trace-mark trace-${lane}`;mark.style.left=`${Math.min(99.5,t/duration*100)}%`;
-    if(event.event_type==='semantic_turn.predicted'){
+    if(event.event_type==='semantic_vad.output'){
       const state=String(event.payload?.state||'idle');
       mark.classList.add(`state-${state}`);
       mark.textContent=state;
@@ -221,13 +223,13 @@ function renderTrace(){
       else mark.style.width=`${Math.max(.7,Math.max(0,end-t)/duration*100)}%`;
     }
     if(event.event_type==='audio.input_ended'||event.event_type==='audio.tail_silence_added')mark.classList.add('trace-end-mark');
-    mark.title=`${eventAxis?'#'+event.sequence:(t/1000).toFixed(2)+'s'} · ${stopGroup?stopGroup.map(item=>traceLabel(item)).join(' / '):traceLabel(event)}${event.event_type==='semantic_turn.predicted'?` · 对应音频 ${Number(event.payload?.audio_start_ms||0).toFixed(0)}–${Number(event.payload?.audio_end_ms||0).toFixed(0)} ms；处理时刻 ${Number(event.payload?.observed_at_ms||t).toFixed(0)} ms`:''}`;
+    mark.title=`${eventAxis?'#'+event.sequence:(t/1000).toFixed(2)+'s'} · ${stopGroup?stopGroup.map(item=>traceLabel(item)).join(' / '):traceLabel(event)}${event.event_type==='semantic_vad.output'?` · 对应音频 ${Number(event.payload?.audio_start_ms||0).toFixed(0)}–${Number(event.payload?.audio_end_ms||0).toFixed(0)} ms；处理时刻 ${Number(event.payload?.observed_at_ms||t).toFixed(0)} ms`:''}`;
     mark.setAttribute('aria-label',mark.title);mark.dataset.time=String(t);
     mark.addEventListener('click',()=>{traceFollow=false;ui.traceCursor.value=String(t);renderTrace();});
     tracks[lane].append(mark);
   }
   if(!eventAxis&&audioEnd>0){
-    const predicted=traceEvents.filter(e=>e.event_type==='semantic_turn.predicted');
+    const predicted=traceEvents.filter(e=>e.event_type==='semantic_vad.output');
     const lastStateEnd=Math.max(0,...predicted.map(e=>Number(e.payload?.audio_end_ms)||0));
     if(lastStateEnd<audioEnd-1){
       const tail=document.createElement('span');tail.className='trace-unpredicted-tail';
@@ -245,7 +247,7 @@ function renderTrace(){
 function handleEvent(event) {
   const p=event.payload;
   if(event.event_type==='acoustic_vad.changed') ui.acoustic.textContent=p.state;
-  if(event.event_type==='semantic_turn.predicted') ui.semantic.textContent=p.state;
+  if(event.event_type==='semantic_vad.output') ui.semantic.textContent=p.state;
   if(event.event_type==='turn.phase_changed') ui.turn.textContent=p.state;
   if(event.event_type==='llm.state_changed') ui.llm.textContent=p.state;
   if(event.event_type==='llm.text_delta') {ui.generated.textContent=p.text;ui.traceReply.textContent=p.text||'尚未生成回复';}
@@ -377,7 +379,7 @@ async function loadWavFile(file){
     }catch(decodeError){
       const result=await api(`/api/sessions/${sessionId}/audio/wav`,{method:'POST',headers:{'Content-Type':'audio/wav','X-Audio-Filename':encodeURIComponent(file.name),'X-Tail-Silence-Ms':String(configuredTailSilence())},body:await file.arrayBuffer()});
       addEvents(result.events);applySnapshot(result.snapshot);
-      ui.wavStatus.textContent=`已输入 ${file.name} · 服务端 WAV 解码 · ${traceEvents.filter(e=>e.event_type==='semantic_turn.predicted').length} 个模型状态`;
+      ui.wavStatus.textContent=`已输入 ${file.name} · 服务端 WAV 解码 · ${traceEvents.filter(e=>e.event_type==='semantic_vad.output').length} 个模型状态`;
       return;
     }finally{if(decodeContext)await decodeContext.close();}
     const mono=decoded.getChannelData(0);drawWave(mono);
@@ -389,7 +391,7 @@ async function loadWavFile(file){
       ui.wavStatus.textContent=`${file.name} · 正在推理 ${(r.snapshot.audio_time_ms/1000).toFixed(2)} / ${(pcm.length/16000).toFixed(2)} s`;
     }
     const done=await postJson(`/api/sessions/${sessionId}/audio/end`,{tail_silence_ms:configuredTailSilence()});addEvents(done.events);applySnapshot(done.snapshot);
-    ui.wavStatus.textContent=`已输入 ${file.name} · ${(done.snapshot.audio_time_ms/1000).toFixed(2)} s · ${traceEvents.filter(e=>e.event_type==='semantic_turn.predicted').length} 个模型状态`;
+    ui.wavStatus.textContent=`已输入 ${file.name} · ${(done.snapshot.audio_time_ms/1000).toFixed(2)} s · ${traceEvents.filter(e=>e.event_type==='semantic_vad.output').length} 个模型状态`;
   }catch(error){ui.wavStatus.textContent=`加载失败：${error.message}。请检查 WAV 格式、模型服务和浏览器控制台。`; throw error;}
   finally{ui.uploadWav.disabled=false;}
 }
@@ -405,7 +407,7 @@ async function loadExample(){
     if(!response.ok)throw new Error(`示例音频读取失败：HTTP ${response.status}`);
     const file=new File([await response.blob()],sample.name,{type:'audio/wav'});
     await loadWavFile(file);
-    ui.wavStatus.textContent=`${sample.name} · 数据集标签 ${sample.name.split('_')[0]} · ${traceEvents.filter(e=>e.event_type==='semantic_turn.predicted').length} 个模型状态`;
+    ui.wavStatus.textContent=`${sample.name} · 数据集标签 ${sample.name.split('_')[0]} · ${traceEvents.filter(e=>e.event_type==='semantic_vad.output').length} 个模型状态`;
   }catch(error){ui.wavStatus.textContent=`示例音频失败：${error.message}`;}
   finally{ui.loadExample.disabled=false;}
 }
@@ -469,7 +471,7 @@ function renderConfig(c){
   const readiness=document.querySelectorAll('.model-readiness-panel strong');
   readiness[0].textContent=mock?'脚本状态 Mock':soulx?'SoulX-Duplug-0.6B · CPU':c.components.semantic_turn.name;
   readiness[1].textContent=c.components.asr.name==='no_transcript'?'未接入（无 ASR）':soulx?'SoulX 内部级联 ASR 终稿':c.components.asr.name==='manual_transcript_mock'?'测试转写桩':c.components.asr.name;
-  const rows=[['当前组合',c.profile.name],['音频格式',`${c.transport.sample_format} · ${c.transport.sample_rate} Hz`],['声学观察',c.components.acoustic_vad.name],['状态模型',c.components.semantic_turn.name],['可选 ASR / 回答转写',c.components.asr.name],['回答 LLM',c.components.llm.name],['TTS',c.components.tts.name],['工程 Incomplete 超时',`${c.turn_policy.incomplete_timeout_enabled?'启用':'关闭'} · ${c.turn_policy.incomplete_timeout_ms} ms`],['Complete grace',`${c.turn_policy.complete_grace_period_ms} ms`],['已播回复历史',c.turn_policy.history_commit_mode||'none'],['非法转移处理',c.turn_policy.invalid_transition_action],['Backchannel 打断',c.turn_policy.backchannel_interrupts?'启用':'关闭']];
+  const rows=[['当前组合',c.profile.name],['音频格式',`${c.transport.sample_format} · ${c.transport.sample_rate} Hz`],['声学观察',c.components.acoustic_vad.name],['状态模型',c.components.semantic_turn.name],['语义 VAD 后处理',c.profile.policies?.semantic_vad||'default_semantic_vad'],['可选 ASR / 回答转写',c.components.asr.name],['回答 LLM',c.components.llm.name],['TTS',c.components.tts.name],['工程 Incomplete 超时',`${c.turn_policy.incomplete_timeout_enabled?'启用':'关闭'} · ${c.turn_policy.incomplete_timeout_ms} ms`],['Complete grace',`${c.turn_policy.complete_grace_period_ms} ms`],['已播回复历史',c.turn_policy.history_commit_mode||'none'],['非法转移处理',c.turn_policy.invalid_transition_action],['Backchannel 打断',c.turn_policy.backchannel_interrupts?'启用':'关闭']];
   ui.config.innerHTML=rows.map(([k,v])=>`<div class="config-row"><span>${k}</span><code>${v}</code></div>`).join('');
   for(const input of document.querySelectorAll('[data-inference]')){input.disabled=!soulx;input.checked=Boolean(c.components.semantic_turn.inference?.[input.dataset.inference]);}
   ui.applyInference.disabled=!soulx;
@@ -479,7 +481,7 @@ function renderConfig(c){
 async function refreshStrategyStatus(){const selected=ui.profileSelect.value||'';const config=await api(`/api/config?profile=${encodeURIComponent(selected)}`);renderStrategyCatalog(strategyCatalogItems,config);}
 function renderStrategyCatalog(items,config){
   ui.strategyCatalog.replaceChildren();
-  document.querySelector('.strategy-catalog-panel .panel-head p')?.replaceChildren(document.createTextNode(`策略目录是只读的来源/可用性说明；当前组合：${config.profile.name}。可编辑项只在上方工程策略表单中保存。`));
+  document.querySelector('.strategy-catalog-panel .panel-head p')?.replaceChildren(document.createTextNode(`策略目录只读展示来源与生效值；当前组合：${config.profile.name}。公共五态后处理从配置文件加载，原生推理与对话策略使用各自控件。`));
   for(const group of [...new Set(items.map(x=>x.group))]){
     const section=document.createElement('section');section.className='strategy-group';
     const heading=document.createElement('h3');heading.textContent=group;section.append(heading);
@@ -491,10 +493,12 @@ function renderStrategyCatalog(items,config){
       // 将策略目录映射到后端生效配置；未接通策略明确显示不可用，不能伪装成可切换项。
       const inferenceFields={I08:'enable_far_field_filter',I14:'enable_boundary_rejudge',I15:'enable_incomplete_wait',I17:'enable_idle_history_reset'};
       const engineeringFields={E02:'nonidle_interrupts_response',E03:'backchannel_interrupts',E06:'history_commit_mode'};
+      const postprocessFields={P01:'soulx_service_alignment',P02:'idle_min_probability',P03:'nonidle_min_probability',P04:'complete_min_probability',P05:'incomplete_min_probability',P06:'backchannel_min_probability',P07:'nonidle_confirm_steps',P08:'legal_transition_mode'};
       const model=config.components?.semantic_turn;
       let current;
       if(model?.name==='soulx_local'&&inferenceFields[item.id])current=model.inference?.[inferenceFields[item.id]];
       if(engineeringFields[item.id])current=config.turn_policy?.[engineeringFields[item.id]];
+      if(postprocessFields[item.id])current=config.semantic_postprocess?.[postprocessFields[item.id]];
       status.textContent=`${item.status}${current===undefined?'':` · 当前：${typeof current==='boolean'?(current?'开启':'关闭'):current}`}`;status.className='strategy-status';
       row.append(title,detail,status);section.append(row);
     }

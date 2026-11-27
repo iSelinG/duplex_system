@@ -10,6 +10,7 @@ from ..audio import decode_pcm_wav
 from ..domain.messages import PlaybackProgress, PolicyDecision, RuntimeEvent, StateStep, TranscriptEvent
 from ..domain.states import AcousticVadState, CommandType, LlmState, PlaybackState, SemanticState, TtsState, TurnPhase
 from ..domain.turn_engine import TurnEngine
+from ..domain.semantic_postprocess import SemanticPostprocessSettings, SemanticVadPostprocessor
 from ..infrastructure.event_store import EventStore
 from ..ports import SemanticTurnPort, AsrTranscriptPort
 from .audio_pipeline import AudioPipeline
@@ -35,11 +36,13 @@ class SessionApplication:
         policy_config_path: str = "",
         persist_inference: Optional[Callable[[Dict[str, Any]], str]] = None,
         inference_config_path: str = "",
+        semantic_postprocessor: Optional[SemanticVadPostprocessor] = None,
     ) -> None:
         self.id = session_id
         self.profile_name = profile_name
         self.audio_pipeline = audio_pipeline
         self.semantic_turn = semantic_turn
+        self.semantic_postprocessor = semantic_postprocessor or SemanticVadPostprocessor(SemanticPostprocessSettings())
         self.asr = asr
         self.turn_engine = turn_engine
         self.response = response_pipeline
@@ -127,6 +130,7 @@ class SessionApplication:
                 "agent_state": self.agent_state,
                 "acoustic_vad_state": self.acoustic_state.value,
                 "semantic_state": self.semantic_state.value,
+                "semantic_postprocess": self.semantic_postprocessor.settings.to_dict(),
                 "turn_phase": self.turn_engine.phase.value,
                 "llm_state": self.response.llm_state.value,
                 "tts_state": self.response.tts_state.value,
@@ -258,12 +262,7 @@ class SessionApplication:
         return self.events.after(before)
 
     def _handle_prediction(self, prediction: StateStep) -> None:
-        """记录模型状态，只把服务真正暴露的结果送入系统策略。
-
-        SoulX 原始 Incomplete 可在模型内部表示等待续说；服务此时仍返回 idle，
-        因而不启动系统层超时。后续服务 ``speak`` 才映射为工程层 COMPLETE 触发。
-        """
-        self.semantic_state = prediction.state
+        """先记录模型原生状态，再生成对外五态；对话工程只消费后者。"""
         predicted = self._publish(
             "semantic_turn", "semantic_turn.predicted",
             {
@@ -281,7 +280,6 @@ class SessionApplication:
             },
             at_audio_ms=prediction.observed_at_ms if prediction.observed_at_ms is not None else prediction.audio_end_ms,
         )
-        policy_state = prediction.state
         if prediction.model_name == "soulx_local":
             service_state = (prediction.native_details or {}).get("service_state")
             self._publish(
@@ -290,15 +288,27 @@ class SessionApplication:
                 at_audio_ms=prediction.observed_at_ms if prediction.observed_at_ms is not None else prediction.audio_end_ms,
                 causation_id=predicted.event_id,
             )
-            # SoulX 在线服务自行处理能量过滤、等待与端点。服务 idle 只作观察；只有 nonidle/speak 进入对话工程。
-            if service_state == "nonidle":
-                policy_state = SemanticState.NONIDLE
-            elif service_state == "speak":
-                policy_state = SemanticState.COMPLETE
-            else:
-                return
-        decision = self.turn_engine.handle_semantic(policy_state, monotonic())
-        self._apply_decision(decision, predicted.event_id)
+        output = self.semantic_postprocessor.process(prediction)
+        self.semantic_state = output.state
+        public_event = self._publish(
+            "semantic_vad", "semantic_vad.output",
+            {
+                "raw_state": output.raw_state,
+                "model_state": prediction.state.value,
+                "state": output.state.value,
+                "probabilities": output.probabilities,
+                "score_scope": output.score_scope,
+                "reasons": list(output.reasons),
+                "model": output.model_name,
+                "audio_start_ms": round(output.audio_start_ms if output.audio_start_ms is not None else output.audio_end_ms, 2),
+                "audio_end_ms": round(output.audio_end_ms, 2),
+                "observed_at_ms": round(output.observed_at_ms if output.observed_at_ms is not None else output.audio_end_ms, 2),
+            },
+            at_audio_ms=output.observed_at_ms if output.observed_at_ms is not None else output.audio_end_ms,
+            causation_id=predicted.event_id,
+        )
+        decision = self.turn_engine.handle_semantic(output.state, monotonic())
+        self._apply_decision(decision, public_event.event_id)
 
     def _apply_decision(self, decision: PolicyDecision, causation_id: Optional[str] = None) -> None:
         if not decision.transition_valid:
@@ -524,6 +534,7 @@ class SessionApplication:
         before = self.events.last_sequence
         self.response.reset()
         self.audio_pipeline.reset()
+        self.semantic_postprocessor.reset()
         self.audio_input_ended = False
         self.turn_engine.reset()
         self.acoustic_state = AcousticVadState.SILENCE

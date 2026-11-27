@@ -1,44 +1,21 @@
-# Duplex System
+# 语义 VAD 运行与观察工程
 
-本目录实现一套可扩展的全双工语音运行系统。
+本工程的核心产物是**逐块五态流**：`idle / nonidle / incomplete / complete / backchannel`。音频先经模型得到原始 token、候选五态概率与模型原生状态，再经本工程可配置的五态后处理，输出最终五态。模型原始结果和每次修正原因同时保留，便于比较。
 
-当前默认运行真实 SoulX 语义状态模型与其原生最终 ASR，回答侧使用 Mock LLM/TTS；声学能量观察与五态状态分开，浏览器界面显示输入波形、实际模型状态、系统已执行动作及 Agent 播放状态。另有显式测试 profile 可用脚本状态检查 TurnEngine，不把它当作真实 VAD 结果。
+SoulX 真实模型已接入；脚本五态组件只用于无权重测试。回答系统是独立消费者：它根据最终五态、可选 ASR 文本及自身状态驱动 Mock LLM/TTS。没有 ASR 或关闭回答时，语义 VAD 仍可独立运行。浏览器用于观察波形、模型状态、对外五态和模拟回答，并非语义 VAD 的必需环节。
 
-技术方案直接存放在本工程目录：
+## 设计文档
 
-- `docs/技术实现方案.md`
+从 [文档索引](docs/README.md)开始。核心边界与配置详见 [系统总览](docs/01_系统总览.md)和[五态后处理](docs/02_语义VAD后处理.md)。旧版方案保留在 Git 历史，当前目录中的设计文档以这些文件为准。
 
-## 启动
+## 启动与验证
 
 ```bash
 cd /Users/iselin/code/FullDuplex/duplex_system
-PYTHONPATH=src python3 -m duplex_system
+PYTHONPATH=src .venv-soulx/bin/python -m duplex_system
+PYTHONPATH=src .venv-soulx/bin/python -m unittest discover -s tests -q
 ```
 
-打开 `http://127.0.0.1:8765`。
+页面地址为 `http://127.0.0.1:8765/`。当前音频入口是浏览器 16 kHz PCM 和未压缩 PCM WAV；服务端对 WAV 做单声道转换和重采样。WebSocket 逐块输出是后续传输目标，**本次未实现**；当前可通过已有 HTTP 会话事件流观察 `semantic_vad.output`。
 
-当前音频入口支持：
-
-- 浏览器麦克风实时输入：页面转换为单声道 16 kHz PCM S16LE 后分块上传；
-- WAV 文件：支持未压缩整数 PCM WAV（8/16/24/32 bit），服务端自动合并声道并重采样到 16 kHz；
-- WAV 文件大小上限默认 32 MB。
-
-MP3、FLAC、M4A、OGG/WebM 以及 WebSocket 实时通道尚未接入。
-
-## 当前运行方式
-
-浏览器页面可以完成以下验证：
-
-1. 默认 SoulX profile 下通过麦克风或 WAV 自动运行模型推理和原生转写；
-2. 查看音频波形、模型逐块五态、实际系统命令、Agent 状态和回答文本；
-3. 选择 `mock_full_duplex` 测试 profile，验证状态到 TurnEngine、Mock LLM/TTS 和打断行为；
-4. 设置 Agent 初始为 listening 或 speaking，检查实际模拟响应与打断；
-5. 编辑工程策略或 SoulX 原生推理开关并保存回配置文件。
-
-工程采用分层结构：`domain` 保存协议、状态和 TurnEngine 规则，`ports` 定义组件接口，`components` 装载真实/Mock 实现，`application` 编排会话和命令，`transport` 处理 HTTP 与浏览器数据格式，`infrastructure` 负责配置、事件存储和会话注册。完整边界、数据格式、时序图和目录说明见 `docs/技术实现方案.md`。
-
-## 验证
-
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
+`config/system.json` 选择默认组合。`config/profiles/*.json` 选择模型、ASR、回答和策略文件。`config/policies/default_semantic_vad.json` 控制对外五态后处理；`config/components/semantic_soulx_local.json` 控制 SoulX 模型内部已接通的四个分支；`config/policies/default_turn.json` 只控制模拟对话系统。
