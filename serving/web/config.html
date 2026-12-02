@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>语义 VAD 推理策略工作台</title>
+  <style>
+    :root { --ink:#183047; --muted:#60778c; --bg:#f3f7fb; --card:#fff; --line:#d8e3ed; --blue:#197ca8; --green:#16846e; --amber:#b47618; --red:#b84444; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    header { padding:23px max(28px,calc((100vw - 1480px)/2)); background:#fff; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:20px; align-items:center; }
+    h1 { margin:0; font-size:25px; letter-spacing:.2px; } h2 { margin:0 0 12px; font-size:17px; } h3 { margin:14px 0 8px; font-size:14px; }
+    p { margin:6px 0; } a { color:var(--blue); text-decoration:none; }
+    main { max-width:1480px; margin:22px auto; padding:0 20px 50px; display:grid; gap:16px; }
+    .card { border:1px solid var(--line); border-radius:15px; background:var(--card); padding:20px; box-shadow:0 5px 22px rgba(20,60,90,.04); }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; } .two { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr); gap:16px; }
+    .stat { border-radius:10px; background:#edf6fb; padding:12px 14px; min-width:0; } .stat label { display:block; color:var(--muted); font-size:12px; } .stat strong { display:block; overflow-wrap:anywhere; margin-top:4px; }
+    .muted { color:var(--muted); } .small { font-size:12px; } .mono,pre,code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    input[type=text],input[type=number],input[type=file],select { border:1px solid #bccedc; background:#fff; color:var(--ink); border-radius:8px; padding:9px 10px; font:inherit; min-width:0; }
+    input[type=text] { width:100%; } input[type=number] { width:130px; } input[type=checkbox] { accent-color:var(--blue); width:17px; height:17px; }
+    button { border:1px solid #bad2e1; color:var(--ink); background:#f7fbfd; border-radius:9px; padding:10px 14px; cursor:pointer; font:inherit; font-weight:600; }
+    button.primary { background:var(--blue); border-color:var(--blue); color:#fff; } button:hover { filter:brightness(.96); } button:disabled { opacity:.5; cursor:wait; }
+    .status { font-size:12px; color:var(--muted); } .status.ok { color:var(--green); } .status.err { color:var(--red); }
+    .fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .field { border:1px solid var(--line); border-radius:10px; padding:11px 12px; background:#fbfdff; }
+    .field label { display:flex; align-items:center; gap:8px; font-weight:600; } .field .desc { color:var(--muted); font-size:12px; margin-top:5px; } .field .value { margin-top:7px; }
+    .field-path { color:var(--muted); font-size:11px; margin-top:7px; } .field-path code { display:block; overflow-wrap:anywhere; padding-top:4px; }
+    .group { border-top:1px solid var(--line); margin-top:12px; padding-top:8px; } .group > summary { cursor:pointer; font-weight:700; font-size:15px; padding:8px 0; }
+    .tag { color:var(--amber); background:#fff5e3; padding:2px 7px; border-radius:999px; margin-left:6px; font-size:11px; }
+    .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } .form-grid label { display:grid; gap:5px; font-weight:600; }
+    pre { background:#10283c; color:#e7f4fc; border-radius:10px; padding:13px; overflow:auto; max-height:310px; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+    table { border-collapse:collapse; width:100%; } th,td { text-align:left; border-bottom:1px solid var(--line); padding:9px 7px; vertical-align:top; } th { color:var(--muted); font-size:12px; }
+    .timeline { margin-top:14px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .timeline-row { display:grid; grid-template-columns:110px minmax(0,1fr); border-top:1px solid var(--line); min-height:50px; }
+    .timeline-row:first-child { border-top:0; }
+    .timeline-label { background:#eaf3fa; padding:12px; font-weight:600; }
+    .timeline-track { position:relative; min-width:0; padding:8px; display:flex; align-items:center; gap:2px; overflow:hidden; }
+    .timeline-track canvas { width:100%; height:70px; }
+    .timeline-state { height:35px; min-width:0; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; border-radius:5px; font-size:11px; overflow:hidden; white-space:nowrap; }
+    .timeline-events { display:flex; flex-wrap:wrap; gap:6px; }
+    .timeline-events span { background:#e6f2fa; color:#145777; border-radius:6px; padding:4px 7px; font-size:12px; }
+    @media(max-width:1000px){ .grid { grid-template-columns:repeat(2,1fr); } .fields,.form-grid { grid-template-columns:repeat(2,1fr); } .two { grid-template-columns:1fr; } }
+    @media(max-width:640px){ .grid,.fields,.form-grid { grid-template-columns:1fr; } header { padding:18px; } }
+  </style>
+</head>
+<body>
+<header><div><h1>语义 VAD 推理策略工作台</h1><p class="muted">音频 → 裸模五态/logits → 可配置后处理 → WebSocket 对外五态</p></div><div class="row"><span id="revision" class="mono">策略 rev —</span><a href="/demo">单条流式演示</a></div></header>
+<main>
+  <section class="card"><h2>当前服务</h2><div class="grid"><div class="stat"><label>模型权重路径</label><strong id="modelPath">加载中…</strong></div><div class="stat"><label>数据根目录</label><strong id="dataRoot">—</strong></div><div class="stat"><label>结果根目录</label><strong id="resultsRoot">—</strong></div><div class="stat"><label>WebSocket 黑盒接口</label><strong id="wsEndpoint">—</strong></div></div><p class="muted small">页面保存和手工编辑使用同一份 JSON 策略文件。页面保存后新会话立即使用新版；手工修改文件后需重启服务。已开始的会话保持原策略。</p></section>
+  <section class="card"><div class="row" style="justify-content:space-between"><div><h2>推理与后处理策略</h2><p class="muted small">按处理顺序分组。每项先看“何时触发、会改变什么”；配置字段可展开查看。</p></div><div class="row"><button id="reloadBtn">重新加载</button><button id="applyBtn" class="primary">应用并保存</button><span id="status" class="status">加载中…</span></div></div><div id="strategyForm"></div><details><summary>查看完整策略 JSON</summary><pre id="preview"></pre></details><p class="muted small">策略文件：<span id="storePath" class="mono">—</span></p></section>
+  <div class="two"><section class="card"><h2>运行数据</h2><p class="muted small">单条可上传 WAV，或从 Manifest 选择 sample_id；多条可给 Manifest 路径或数据根目录内的 WAV 文件夹。每次运行新建结果目录并固定模型、策略快照。</p><div class="form-grid"><label>批量来源<select id="inputKind"><option value="manifest">Manifest</option><option value="audio_folder">WAV 文件夹</option></select></label><label>路径<input id="inputPath" type="text" placeholder="相对数据根目录"></label><label>单条 sample_id / 文件名（可选）<input id="sampleId" type="text" placeholder="留空=全部"></label><label>运行 ID（可选）<input id="runId" type="text" placeholder="自动生成"></label></div><div class="row" style="margin-top:13px"><button id="startRun" class="primary">启动并使用当前策略</button><span id="runStatus" class="status">未运行</span></div><p class="muted small">直接分析本机单条 WAV：</p><div class="row"><input id="wavFile" type="file" accept=".wav,audio/wav"><button id="runWav">分析此 WAV</button></div><p id="singleSummary" class="muted small">等待输入…</p></section><section class="card"><h2>已有运行与统计</h2><div class="row"><button id="refreshRuns">刷新结果</button><span class="muted small">本次 summary 始终重新计算；外部指标另行标注来源</span></div><table><thead><tr><th>运行</th><th>状态</th><th>样本</th><th>错误</th></tr></thead><tbody id="runTable"></tbody></table><h3>选中运行的统计</h3><pre id="runDetails">尚未选择运行</pre></section></div>
+  <section class="card"><h2>单条音频与五态时间轴</h2><p class="muted small">上传并分析 WAV 后显示真实返回的逐块五态。波形来自刚选择的本地音频；下方色块来自服务端状态，不由前端推断。块宽按音频时长对齐。</p><div class="timeline"><div class="timeline-row"><div class="timeline-label">输入音频</div><div class="timeline-track"><canvas id="waveform"></canvas></div></div><div class="timeline-row"><div class="timeline-label">样本标注</div><div class="timeline-track" id="sampleLabel">本机 WAV 无标签</div></div><div class="timeline-row"><div class="timeline-label">对外五态</div><div class="timeline-track" id="stateTrack">等待单条分析</div></div><div class="timeline-row"><div class="timeline-label">端点事件</div><div class="timeline-track timeline-events" id="eventTrack">—</div></div></div><details><summary>查看单条完整 JSON</summary><pre id="singleResult">等待输入…</pre></details></section>
+  <section class="card"><h2>发送给详细评测 UI 的信息</h2><p>外部评测只连接 <code id="wsEndpointInline"></code>。输入沿用 FDB README 的 <code>audio/end/reset/ping</code> 消息；输出 <code>turn_state</code> 包含裸模、块级修正和对外五态，<code>decision_event</code> 包含 confirm/cancel/drop，最后有 <code>done</code>。服务不会接收 GT，也不在此计算 FDB 的抢话/误打断指标。</p><pre id="protocolExample"></pre><p class="muted small">用户提供的 FDB README 原文保存在 docs/reference/FDB_决策层评测_README_用户提供.txt。完整协议与现有结果说明见 docs/评测接口与工作台.md。</p></section>
+</main>
+<script>
+  // 同一页面既能在服务中运行，也能在误用 file:// 打开时解释为何没有策略。
+  const workbenchScript = document.createElement('script');
+  workbenchScript.src = location.protocol === 'file:' ? './config.js?v=3' : '/static/config.js?v=3';
+  document.body.appendChild(workbenchScript);
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+{
+  "schema_version": 2,
+  "runtime": {
+    "score": {
+      "complete_bias": {
+        "enabled": true,
+        "value": 1.5
+      },
+      "conditional_bias_gate": {
+        "enabled": false,
+        "min_raw_complete_prob": 0.0,
+        "only_for_positive_bias": true
+      },
+      "fsm": {
+        "minimal": {
+          "enabled": false
+        },
+        "table": {
+          "enabled": true,
+          "allowed": {
+            "idle": [
+              "idle",
+              "nonidle"
+            ],
+            "nonidle": [
+              "nonidle",
+              "complete",
+              "incomplete",
+              "backchannel"
+            ],
+            "complete": [
+              "idle",
+              "nonidle"
+            ],
+            "incomplete": [
+              "idle",
+              "nonidle"
+            ],
+            "backchannel": [
+              "idle",
+              "nonidle"
+            ]
+          }
+        }
+      },
+      "confidence_correction": {
+        "enabled": true,
+        "idle_max_prob": 0.75,
+        "complete_max_prob": 0.0,
+        "apply_pre_speaking": true,
+        "apply_speaking": true
+      }
+    },
+    "block": {
+      "argmax": {
+        "enabled": true
+      },
+      "nonidle_to_idle_verdict": {
+        "enabled": false,
+        "tie_goes_to": "incomplete"
+      },
+      "mistake_correction": {
+        "enabled": false,
+        "max_mistake_num": 3,
+        "triggers": [
+          "nonidle_run"
+        ]
+      },
+      "raw_complete_gate": {
+        "enabled": false,
+        "max_raw_complete_prob": 0.5,
+        "requires_speaking": true
+      },
+      "force_first_nonidle": {
+        "enabled": true
+      },
+      "unknown_state": {
+        "enabled": true,
+        "reset_to": "idle"
+      }
+    },
+    "events": {
+      "hold_ms": 240,
+      "hold_scope": "posthoc",
+      "reset_on_candidate": false,
+      "candidate": {
+        "kind": "rising_edge_complete",
+        "enabled": true
+      },
+      "pending": {
+        "policy": "first_wins",
+        "enabled": true,
+        "emit_suppress_event": true
+      },
+      "report": {
+        "pending_complete_as_nonidle": true
+      },
+      "confirm": {
+        "enabled": true,
+        "at": "deadline",
+        "deadline_inclusive": true
+      },
+      "cancel": {
+        "on_speech_resume": {
+          "enabled": true,
+          "deadline_inclusive": true
+        },
+        "same_block_resume": {
+          "enabled": true
+        },
+        "while_voiced": true
+      },
+      "cancel_feedback": {
+        "enabled": true,
+        "state": "none"
+      },
+      "rollback": {
+        "enabled": true,
+        "replay_tail_blocks": true,
+        "rearm_previous_to_feedback": true
+      },
+      "eof": {
+        "drop_pending": true
+      },
+      "segment_reset": {
+        "drop_pending": true
+      },
+      "incomplete_wait": {
+        "enabled": false,
+        "mode": "speak",
+        "max_idle_blocks": 8,
+        "event_name": null,
+        "feedback_state": "none"
+      },
+      "force_idle_reset": {
+        "enabled": false,
+        "max_idle_blocks": 62
+      },
+      "backchannel": {
+        "enabled": false,
+        "reset_when_not_speaking": true,
+        "wait_counter_set": 1
+      },
+      "start_guard": {
+        "enabled": false,
+        "blocks": 1,
+        "force_state": "nonidle"
+      },
+      "always_idle": {
+        "enabled": false,
+        "on": "vad_end"
+      },
+      "round_resume": {
+        "enabled": false,
+        "window_ms": 1000,
+        "feedback": "incomplete"
+      },
+      "history_reset": {
+        "enabled": false,
+        "max_blocks": 200,
+        "require_idle": true,
+        "require_not_speaking": true,
+        "require_not_waiting": true
+      },
+      "far_field_reset": {
+        "enabled": false,
+        "rms_threshold": 0.02,
+        "require_no_speech": true,
+        "only_when_state": "nonidle"
+      },
+      "single_round": {
+        "enabled": false,
+        "reset_after": [
+          "complete",
+          "incomplete"
+        ]
+      }
+    },
+    "segment": {
+      "mode": "silero_rounds",
+      "round_end": "explicit",
+      "speaking_source": "segment",
+      "reset_on_confirm": "auto",
+      "warmup": {
+        "enabled": true,
+        "margin_ms": 32
+      },
+      "preroll_speaking_recompute": {
+        "enabled": true
+      },
+      "vad": {
+        "threshold": 0.5,
+        "min_silence_ms": 500,
+        "pre_roll_ms": 500
+      }
+    },
+    "safety": {
+      "kv_reset": {
+        "enabled": true,
+        "on_length_mismatch": true,
+        "on_empty_new_ids": true
+      },
+      "audio_boundary": {
+        "enabled": true,
+        "min_new_tokens": 2
+      }
+    },
+    "audio": {
+      "io_fallback": {
+        "enabled": true,
+        "target_sr": 16000,
+        "mono": true
+      }
+    }
+  },
+  "scoring": {
+    "clock": "confirmed",
+    "window_ms": [
+      -150.0,
+      800.0
+    ],
+    "event_offset_ms": 0.0,
+    "pos_rule": "first_confirmed_event",
+    "neg_rule": "any_confirmed_event",
+    "forced_speak_counts_as_complete": false,
+    "fault_tolerance": {
+      "enabled": true,
+      "on_error": "skip"
+    },
+    "bootstrap": {
+      "draws": 2000,
+      "seed": 42,
+      "group_key": null,
+      "ci_percentiles": [
+        2.5,
+        97.5
+      ]
+    },
+    "evaluate_cli": {
+      "event_tolerance_blocks": 2,
+      "max_length": 2048
+    }
+  }
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SoulX 五态轮次检测 Demo</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --panel: #151a23;
+      --panel2: #10151d;
+      --line: #263041;
+      --text: #e6e9ef;
+      --muted: #8b96a8;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #172033 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 24px; border-bottom: 1px solid var(--line);
+      background: rgba(15, 20, 28, .8); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 18px 40px; display: grid; gap: 16px; }
+    .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .card h2 { font-size: 13px; color: var(--muted); margin: 0 0 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: 1px solid #334155; background: #1e293b; color: var(--text);
+      padding: 10px 14px; border-radius: 9px; cursor: pointer; font-size: 14px;
+      transition: .15s ease;
+    }
+    button:hover { background: #263449; border-color: #475569; }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.primary:hover { background: #2563eb; }
+    button.danger { background: #3a1d24; border-color: #7f1d1d; color: #fecaca; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input[type=password], input[type=text] {
+      background: #0b1017; border: 1px solid #2a3446; color: var(--text);
+      padding: 9px 11px; border-radius: 8px; font-size: 13px; min-width: 220px;
+    }
+    .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 5px 9px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; margin-right: 6px; }
+    .dot.on { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.err { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .state-name { font-size: 42px; font-weight: 750; letter-spacing: -.5px; margin: 4px 0 2px; }
+    .state-sub { color: var(--muted); font-size: 13px; }
+    .bars { display: grid; gap: 8px; margin-top: 14px; }
+    .bar-row { display: grid; grid-template-columns: 92px 1fr 58px; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); }
+    .bar { height: 8px; background: #0b1017; border-radius: 999px; overflow: hidden; border: 1px solid #1f2937; }
+    .bar > i { display: block; height: 100%; width: 0%; background: var(--blue); border-radius: 999px; transition: width .18s ease; }
+    .events { max-height: 320px; overflow: auto; display: grid; gap: 8px; padding-right: 4px; }
+    .event { border: 1px solid #23304a; background: #0b111c; border-radius: 10px; padding: 9px 10px; font-size: 12px; }
+    .event b { font-size: 12px; }
+    .event .meta { color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .event.candidate { border-color: #6b4e16; }
+    .event.confirm { border-color: #14532d; }
+    .event.cancel { border-color: #7f1d1d; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .summary { white-space: pre-wrap; background: #0b111c; border: 1px solid #23304a; border-radius: 10px; padding: 10px; font-size: 12px; max-height: 180px; overflow: auto; }
+    .wav-result { white-space: pre-wrap; background: #0b111c; border: 1px solid #23304a; border-radius: 10px; padding: 10px; font-size: 12px; max-height: 220px; overflow: auto; margin-top: 10px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .state-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); }
+    .state-idle { color: #94a3b8; }
+    .state-nonidle { color: var(--amber); }
+    .state-complete { color: var(--green); }
+    .state-incomplete { color: var(--purple); }
+    .state-backchannel { color: var(--cyan); }
+    .kbd { font-family: ui-monospace, monospace; background: #0b1017; border: 1px solid #263041; padding: 2px 6px; border-radius: 5px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>SoulX 五态轮次检测</h1>
+    <div class="sub">16 kHz 单声道 PCM16 · 每 160 ms 一个状态 · <span class="mono">confirm</span> 表示可以接话</div>
+  </div>
+  <div class="row">
+    <span class="pill"><span id="connDot" class="dot"></span><span id="connText">未连接</span></span>
+    <span class="pill mono" id="sessionPill">session: -</span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>连接与采集</h2>
+    <div class="row">
+      <button id="startBtn" class="primary">开始说话</button>
+      <button id="stopBtn" class="danger" disabled>结束并确认</button>
+      <span class="hint" id="protocolHint">通过 SSH 隧道打开时，地址通常是 http://127.0.0.1:18002/demo</span>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      麦克风需要安全上下文：<span class="kbd">http://127.0.0.1</span> 或 <span class="kbd">https://</span> 可用；
+      <span class="kbd">http://10.44.168.91</span> 这类地址浏览器会拒绝麦克风。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>WAV 文件流式（WebSocket）</h2>
+    <div class="row">
+      <input id="wsFileInput" type="file" accept=".wav,audio/wav">
+      <button id="wsFileBtn" class="primary">开始流式分析</button>
+      <span class="hint" id="wsFileStatus">未开始</span>
+    </div>
+    <div class="hint" style="margin-top:8px">
+      文件按块发送到 <span class="kbd">/v1/stream_file</span>，服务端按 160 ms 帧返回
+      <span class="kbd">state</span>（时间 + 五态 + 概率）和合并后的 <span class="kbd">turn</span>。
+      适合“文件进、流式五态出”的对外接口。
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>当前帧</h2>
+      <div class="state-name state-idle" id="stateName">idle</div>
+      <div class="state-sub">
+        reported: <span class="mono" id="reportedName">idle</span> ·
+        model_state: <span class="mono" id="modelState">-</span> ·
+        block: <span class="mono" id="blockIndex">-</span><br>
+        frame: <span class="mono" id="frameStart">-</span>–<span class="mono" id="frameEnd">-</span> ms ·
+        decision: <span class="mono" id="decisionMs">-</span> ms
+      </div>
+      <div class="bars" id="bars"></div>
+    </section>
+
+    <section class="card">
+      <h2>Turn 汇总</h2>
+      <div class="events" id="events">
+        <div class="hint">还没有 turn。带 hold 时，complete 先候选、后在截止点确认；这里只显示合并后的一条 turn（candidate_ms / deadline_ms / confirmed_ms）。</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>会话汇总</h2>
+      <div class="summary" id="summary">等待音频…</div>
+    </section>
+
+    <section class="card">
+      <h2>批量 WAV（HTTP）</h2>
+      <div class="row">
+        <input id="wavInput" type="file" accept=".wav,audio/wav">
+        <button id="uploadBtn">上传并分析</button>
+      </div>
+      <div class="hint" style="margin-top:8px">必须是 16 kHz 单声道 PCM16 WAV。这个入口不经过麦克风，适合离线对比。</div>
+      <div class="wav-result" id="wavResult">未上传。</div>
+    </section>
+  </div>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

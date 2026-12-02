@@ -1,0 +1,106 @@
+{
+  "date": "2026-11-26",
+  "result": "19 passed",
+  "python": "3.12.2",
+  "torch": "2.11.0",
+  "transformers": "5.5.0",
+  "ms_swift": "4.3.0",
+  "unit_and_contract_tests": 17,
+  "cli_integration_tests": 2,
+  "cpu_process_counts": [
+    1,
+    2
+  ],
+  "cli_checks": [
+    "full_train",
+    "eval",
+    "save",
+    "resume",
+    "masked_labels",
+    "closed_loop_eval"
+  ],
+  "not_validated": [
+    "real_speech_training_accuracy",
+    "CUDA_NCCL",
+    "DeepSpeed_Zero2_Zero3_throughput"
+  ],
+  "corpus_compatibility": {
+    "tests": "18 unit/contract tests; full-vocabulary Swift CLI train/eval/save with text + glm_audio aliases on synthetic data",
+    "deepspeed_pin": "0.18.9 on Linux; target GPU validation pending"
+  },
+  "turn_inference_160ms": {
+    "date": "2026-11-27",
+    "glm_unit_and_contract": "27 passed, 2 optional Swift CLI integrations skipped",
+    "evaluation_crosscheck": "Receipt-clock diagnostic on the archived API (29 early, 365 miss, 6 on_time on POS). The acoustic-coordinate replication is recorded under easyturn_audio_position_alignment.",
+    "outstanding": [
+      "Production v4 scorer/schema and per-ID replay against v4",
+      "Quality sweep with the trained five-state checkpoint"
+    ],
+    "easyturn_audio_position_alignment": {
+      "archive": "vad_api_full_20261123_112645",
+      "dataset_revision": "5812651dbab429b9a4fab293de7127bfb9a56650",
+      "window_ms": [
+        -150,
+        600
+      ],
+      "label_counts": {
+        "backchannel": 100,
+        "wait": 100,
+        "complete": 300,
+        "incomplete": 300
+      },
+      "outcomes": {
+        "false_interrupt": 126,
+        "early": 30,
+        "on_time": 158,
+        "correct_hold": 274,
+        "miss": 212
+      },
+      "miss_breakdown": {
+        "late": 198,
+        "no_event": 14
+      },
+      "changed_on_plus_160ms": {
+        "on_time_to_miss": 153,
+        "early_to_on_time": 1
+      },
+      "silero_jit_sha256": "e1122837f4154c511485fe0b9c64455f7b929c96fbb8d79fbdb336383ebd3720",
+      "checks": "800 exported WAV payloads compared byte for byte to archived PCM. All 400 strict Silero speech endpoints and all 800 audio-coordinate API outcomes reproduced. The 160 ms offset is a sensitivity test on these events. Production v4 per-ID equivalence remains unverified."
+    },
+    "glm_trace_and_scoring": {
+      "date": "2026-11-27",
+      "unit_and_contract": "33 passed, 2 optional Swift CLI integration tests skipped",
+      "waveform_smoke": "CPU, the upstream WhisperVQEncoder class with a tiny random checkpoint and synthetic PCM. Checked CLI packing, per-block cutoff, batch-size parity, and a partial final block.",
+      "coverage": [
+        "candidate/cancel/confirm/suppress/EOF events",
+        "raw and biased GLM decisions",
+        "candidate and confirmation clock scoring",
+        "NEG buckets and same-bias H0 pairing",
+        "optional archive metadata and old baseline clock compatibility"
+      ],
+      "trained_checkpoint_evaluation": "Not run in this revision."
+    },
+    "cancel_feedback": {
+      "default": "incomplete",
+      "default_easyturn_score_clock": "confirmed",
+      "checks": "Synthetic CPU Qwen3: full and sliding cache KV and next-block logits match a fresh corrected prefix after a two-block replay. Both correction IDs, immediate and exact-deadline cancellation, segment reset, EOF, per-hold trajectories and confirmed-clock paired scores are covered.",
+      "unit_and_contract": "39 passed, 2 optional Swift CLI integration tests skipped",
+      "trained_checkpoint_evaluation": "Not run in this revision."
+    },
+    "conditional_nonidle_bias": {
+      "default_threshold": 0,
+      "checks": "Synthetic CPU GLM/Qwen state head: threshold boundary, live native feedback, verdict/backchannel and nonpositive bias parity, causal gate trace, confirmed-clock external baseline with per-label paired recording IDs.",
+      "unit_and_contract": "41 passed, 2 optional Swift CLI integration tests skipped",
+      "trained_checkpoint_evaluation": "Not run in this revision."
+    },
+    "old_runtime_alignment": {
+      "date": "2026-11-28",
+      "tests": "46 passed, 2 optional Swift CLI integrations skipped",
+      "coverage": "Synthetic two-round PCM, exact off-grid pre-roll GLM window packing, frame-driven live vs cached replay with identical absolute confirmation events, bounded historical VAD flags during cancellation replay, speaking-source and inclusive raw confidence checks, optional transition whitelist, VAD-end vs explicit end, EOF, silent recording and independent event-clock offset.",
+      "not_verified": [
+        "Original runtime state table, speaking flag and fed origin",
+        "EasyTurn-zh quality with the trained five-state checkpoint"
+      ]
+    }
+  }
+}

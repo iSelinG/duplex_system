@@ -1,0 +1,6 @@
+# Serving dependencies (install the repo environment first).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+websockets>=12
+requests>=2.31

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#f7f9fc"/>
+  <style>
+    text{font-family:"PingFang SC","Noto Sans CJK SC",Arial,sans-serif;fill:#17324d}
+    .title{font-size:42px;font-weight:700}.sub{font-size:22px;fill:#59718a}
+    .head{font-size:25px;font-weight:700}.body{font-size:20px}.small{font-size:18px;fill:#516b84}
+    .line{stroke:#496681;stroke-width:4;fill:none;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto"><path d="M0,0 L11,5.5 L0,11Z" fill="#496681"/></marker></defs>
+  <text x="80" y="85" class="title">流式五态：裸模输出到可配置服务结果</text>
+  <text x="80" y="125" class="sub">当前配置快照 · 2026-12-02 10:29 HKT · 蓝色为当前启用，灰色为关闭</text>
+  <g>
+    <rect x="70" y="205" width="255" height="205" rx="16" fill="#dcecf8" stroke="#5793bb" stroke-width="2"/>
+    <text x="95" y="253" class="head">01 裸模逐块输出</text>
+    <text x="95" y="302" class="body">五态 logits [5]</text>
+    <text x="95" y="339" class="small">每个音频块各一组</text>
+    <text x="95" y="375" class="small">另有音频位置</text>
+    <path d="M326 305H368" class="line"/>
+    <rect x="370" y="205" width="255" height="205" rx="16" fill="#dcecf8" stroke="#5793bb" stroke-width="2"/>
+    <text x="395" y="253" class="head">02 分数阶段</text>
+    <text x="395" y="302" class="body">complete +1.25</text>
+    <text x="395" y="339" class="small">条件门、FSM：关闭</text>
+    <text x="395" y="375" class="small">再选最高分状态</text>
+    <path d="M626 305H668" class="line"/>
+    <rect x="670" y="205" width="255" height="205" rx="16" fill="#dcecf8" stroke="#5793bb" stroke-width="2"/>
+    <text x="695" y="253" class="head">03 本块修正</text>
+    <text x="695" y="302" class="body">nonidle→idle 裁决</text>
+    <text x="695" y="339" class="small">其他五项见策略文档</text>
+    <text x="695" y="375" class="small">输出仍是五态之一</text>
+    <path d="M926 305H968" class="line"/>
+    <rect x="970" y="205" width="255" height="205" rx="16" fill="#dcecf8" stroke="#5793bb" stroke-width="2"/>
+    <text x="995" y="253" class="head">04 跨块端点</text>
+    <text x="995" y="302" class="body">complete 候选</text>
+    <text x="995" y="339" class="body">等待 240 ms</text>
+    <text x="995" y="375" class="small">确认 / 撤回 / 丢弃</text>
+    <path d="M1226 305H1268" class="line"/>
+    <rect x="1270" y="205" width="255" height="205" rx="16" fill="#d9f0e6" stroke="#43a478" stroke-width="2"/>
+    <text x="1295" y="253" class="head">05 对外输出</text>
+    <text x="1295" y="302" class="body">处理后的逐块五态</text>
+    <text x="1295" y="339" class="body">端点事件与时刻</text>
+    <text x="1295" y="375" class="small">供评测/调用方消费</text>
+  </g>
+  <text x="80" y="505" class="head">同一候选的时间：状态对应时刻 ≠ 判断可用时刻 ≠ 最终确认时刻</text>
+  <path d="M150 640H1460" class="line"/>
+  <g stroke="#56738e" stroke-width="3"><path d="M270 620V660"/><path d="M660 620V660"/><path d="M1070 620V660"/></g>
+  <text x="205" y="598" class="head">1600 ms</text><text x="168" y="695" class="body">音频中对应的块</text>
+  <text x="595" y="598" class="head">1640 ms</text><text x="560" y="695" class="body">结果可用；候选</text>
+  <text x="1005" y="598" class="head">1880 ms</text><text x="978" y="695" class="body">满 240 ms；确认</text>
+  <rect x="80" y="755" width="1440" height="84" rx="12" fill="#fff3dc" stroke="#d9a848"/>
+  <text x="110" y="807" class="body">若确认前收到可用的语音恢复信号，可撤回候选；当前在线服务未接声学 VAD 事件，不能假定此分支总可用。</text>
+</svg>
