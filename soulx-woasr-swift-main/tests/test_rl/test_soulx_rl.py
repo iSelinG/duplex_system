@@ -130,6 +130,7 @@ def test_swift_native_io(tmp_path):
     import os
     import sys
     import subprocess
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from test_swift_woasr import tiny_config, tiny_tokenizer, sequence
     from transformers import PreTrainedTokenizerFast
     from soulx_rl.data import encode
@@ -158,7 +159,7 @@ def test_swift_native_io(tmp_path):
                GROUP_SIZE="3", SCENE_COUNTS="1,1,1,1", ROUNDS="1", UPDATE_EPOCHS="1",
                OMP_NUM_THREADS="1", TEMPERATURE="0.75", LEARNING_RATE="0.000003", TRACE="1",
                DEEPSPEED="none", NPROC_PER_NODE="1", NNODES="1", EXP="J1", PYTHONDONTWRITEBYTECODE="1")
-    subprocess.run(["bash","launch_rl.sh","--cpu"],env=env,check=True,cwd=Path(__file__).resolve().parents[1])
+    subprocess.run(["bash","launch_rl.sh","--cpu"],env=env,check=True,cwd=Path(__file__).resolve().parents[2])
     resolved = json.loads((output/"config.json").read_text())
     assert resolved["accumulation"] == 12 and resolved["lr"] == 3e-6
     assert len((output/"trace-0.jsonl").read_text().splitlines()) == 12
