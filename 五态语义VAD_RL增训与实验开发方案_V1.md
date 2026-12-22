@@ -905,6 +905,18 @@ sequenceDiagram
 
 ### 9.4 服务器首次验证先检查数据，再从一条轨迹核对奖励
 
+**当前验证状态**。本机使用 CPU、随机初始化的小型模型和合成数据运行 RL 测试与原 Swift 五态模型测试，共 27 项通过。测试覆盖奖励计算、闭环采样、参数更新、保存与重新加载。真实 0.6B 检查点、完整数据、GPU 显存、多卡 DeepSpeed 和服务器依赖兼容性尚未验证。当前结果可以支持服务器小规模试跑，不能证明正式训练已经可用。
+
+在服务器上下载包含 RL 代码的分支：
+
+```bash
+git clone --branch codex/rl-training-20261222 \
+  https://github.com/iSelinG/duplex_system.git
+cd duplex_system
+```
+
+依赖声明见根目录 `requirements-swift.txt`。优先核对服务器现有 SFT 环境中的 PyTorch、Transformers、Accelerate 和设备后端，使用多卡时还需检查 DeepSpeed。不要假定本机 CPU 测试结果代表 CUDA 或昇腾环境已经通过验证。
+
 下面的路径需要替换成服务器上实际存在的权重和清单。先进入工程根目录，使用原 SFT 环境。脚本依赖同一环境中的 torch、transformers、accelerate，可选 deepspeed。
 
 ```bash
@@ -921,6 +933,8 @@ EXP=J1 ROUNDS=2 TRACE=1 REF_CPU=1 OUTPUT_DIR=outputs/rl/smoke bash launch_rl.sh
 ```
 
 先看索引中各场景的可用数量，再看 ms 和 block_proxy 各占多少。BI 为 0 时检查清单关联和 screening.state。短尾 C 占比高时，主要学到的是边界判断，不能据此断定完整窗口的接话时延已改善。
+
+训练 JSONL 本身没有 screening.state 时，需通过 `MANIFEST` 按 id 关联上游信息。若实际清单路径、字段或 id 与代码假设不一致，默认联合训练可能找不到 BI 事件而停止。索引检查通过后，再运行两轮 smoke，确认真实显存、训练日志和保存结果，之后再启动正式实验。
 
 打开 smoke 目录的 trace-0.jsonl，按 round、id 和 event 找同一事件的采样结果。先看 actions，再按第 5 节复算 E、S、L，检查 reward、advantage 和 positions。接着看 metrics.jsonl 的 valid_groups、policy、kl、ce、total_loss 与 updates。policy 可能为负，且组内标准化会让初始均值接近 0。判断是否学到了目标行为，要回到验证集的四类结果。
 
