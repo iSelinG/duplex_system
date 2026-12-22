@@ -1,0 +1,7 @@
+{
+  "idle": ["idle", "nonidle"],
+  "nonidle": ["nonidle", "complete", "incomplete", "backchannel"],
+  "complete": ["idle", "nonidle"],
+  "incomplete": ["idle", "nonidle"],
+  "backchannel": ["idle", "nonidle"]
+}

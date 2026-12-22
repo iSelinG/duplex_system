@@ -1,0 +1,14 @@
+SoulX woASR ms-swift training adaptation
+
+Based on the local state-only modifications to Soul-AILab/SoulX-Duplug.
+Upstream: https://github.com/Soul-AILab/SoulX-Duplug
+Inspected upstream commit: 928b06508ed2de1344208d06fb1f6fb2ebfb1df5
+Upstream license: Apache License 2.0 (included as LICENSE).
+
+The three-layer audio projector architecture, five-state ordering, two-code
+block grammar and nonidle-to-idle decoding rule derive from SoulX-Duplug.
+Changes made on 2026-11-26: precomputed native input embeddings, ms-swift full
+training, data-contract validation, optional loss ablations, uncertainty masks,
+group leakage auditing, and closed-loop evaluation. This is a modified,
+unofficial derivative, not an upstream release. Model weights and training
+corpora are not included and retain their respective licenses.

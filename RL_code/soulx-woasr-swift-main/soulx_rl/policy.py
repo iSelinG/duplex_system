@@ -1,0 +1,54 @@
+"""策略是模型听到当前语音后对五种动作的概率分布，负责采样和回放。"""
+import torch
+from .reward import score
+
+
+@torch.no_grad()
+def rollout(model, ids, stop, layout, greedy=False, temperature=1.):
+    """逐块输入音频并回灌模型选择的状态，返回动作与旧对数概率。评测改取概率最大类。"""
+    model.eval()
+    device = next(model.parameters()).device
+    states = torch.tensor(layout["state_token_ids"],device=device)
+    inputs = torch.tensor(ids,device=device)
+    history = inputs[:2]
+    cache = None
+    actions,old = [],[]
+    for b in range(stop):
+        # 只读当前两个音频码，跳过原始标签，下一步回灌本次采样动作。
+        audio = inputs[2+3*b:4+3*b]
+        out = model(input_ids=torch.cat((history,audio))[None],past_key_values=cache,use_cache=True)
+        cache = out.past_key_values
+        if cache is None:
+            raise RuntimeError("rollout requires KV cache")
+        logp = (out.logits[0,-1].float()/temperature).log_softmax(-1)
+        action = logp.argmax().reshape(1) if greedy else torch.multinomial(logp.exp(),1)
+        actions.append(action)
+        old.append(logp.gather(0,action))
+        history = states[action]
+    return torch.cat(actions).tolist(),torch.cat(old).cpu()
+
+
+def replay(model, ids, actions, layout, temperature=1.):
+    """用同一条采样历史重算每块的五类对数概率，允许对当前模型反向传播。"""
+    states = layout["state_token_ids"]
+    seq = ids[:2+3*len(actions)]
+    # 状态位在 4、7、10…，预测来自前一位 3、6、9…，只移位一次。
+    seq[4::3] = [states[a] for a in actions]
+    data = torch.tensor([seq],device=next(model.parameters()).device)
+    logits = model(input_ids=data,use_cache=False).logits[0,3::3]
+    return (logits.float()/temperature).log_softmax(-1)
+
+
+def collect(model, ids, event, layout, weights, size=4, temperature=1.):
+    """对同一事件独立采样多次，先评分再算组内优势，返回轨迹组与是否有可用梯度信号。"""
+    group = []
+    for _ in range(size):
+        actions,old = rollout(model,ids,event.stop,layout,temperature=temperature)
+        result = score(event,actions,*weights)
+        group.append(dict(ids=ids, actions=actions, old=old, result=result))
+    rewards = torch.tensor([t["result"]["reward"] for t in group],dtype=torch.float32)
+    # 仅在同一事件内部比较。全组同分时跳过，防止凭空制造梯度。
+    std = rewards.std(unbiased=False)
+    for t,adv in zip(group,(rewards-rewards.mean())/(std+1e-6)):
+        t["adv"] = float(adv)
+    return group, bool(std >= 1e-6)

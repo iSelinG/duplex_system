@@ -1,0 +1,9 @@
+# Use a separate environment from the legacy Lightning requirements.txt.
+# CPU integration checked against this API pair. Install the matching CUDA torch
+# wheel first on the training server; DeepSpeed is Linux/CUDA only here.
+ms-swift==4.3.0
+transformers==5.5.0
+torch>=2.6
+safetensors>=0.4
+pytest>=8
+deepspeed==0.18.9; sys_platform == "linux"

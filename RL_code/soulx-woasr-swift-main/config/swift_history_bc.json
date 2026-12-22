@@ -1,0 +1,5 @@
+{
+  "bc_prefix_nonidle_prob": 0.6,
+  "bc_prefix_max_blocks": 0,
+  "bc_boundary_extend": true
+}
