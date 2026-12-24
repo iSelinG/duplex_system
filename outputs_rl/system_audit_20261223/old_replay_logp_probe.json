@@ -1,0 +1,17 @@
+{
+  "checkpoint": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+  "model_type": "real checkpoint-1370 on CPU fp32",
+  "n_events": 4,
+  "old_replay_abs_diff": {
+    "n": 27,
+    "mean": 3.4776274804715755e-07,
+    "max": 4.410743713378906e-06,
+    "min": 0.0
+  },
+  "seconds": [
+    0.4000682830810547,
+    0.4937896728515625,
+    0.2527344226837158,
+    0.21956300735473633
+  ]
+}

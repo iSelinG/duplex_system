@@ -1,0 +1,64 @@
+{
+  "C/block_proxy/short": {
+    "n": 984,
+    "counts": {
+      "short": 965,
+      "early": 19
+    }
+  },
+  "C/block_proxy": {
+    "n": 5,
+    "counts": {
+      "timely": 3,
+      "missing": 2
+    },
+    "600": {
+      "early": 0.0,
+      "timely": 0.6,
+      "miss": 0.4,
+      "hits_with_time": 3,
+      "mean": 0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p99": 0.0
+    },
+    "800": {
+      "early": 0.0,
+      "timely": 0.6,
+      "miss": 0.4,
+      "hits_with_time": 3,
+      "mean": 0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p99": 0.0
+    }
+  },
+  "I/block_proxy": {
+    "n": 748,
+    "counts": {
+      "safe": 730,
+      "speech": 3,
+      "pause": 15
+    },
+    "interrupt": 0.024064171122994638
+  },
+  "BC/block_proxy": {
+    "n": 490,
+    "counts": {
+      "interrupt": 258,
+      "safe": 232
+    },
+    "interrupt": 0.5265306122448979,
+    "recognition": 0.4135903042535696,
+    "idle": 0.07528481722359273
+  },
+  "BI/block_proxy": {
+    "n": 836,
+    "counts": {
+      "hit": 599,
+      "miss": 237
+    },
+    "success": 0.7165071770334929,
+    "hits_with_time": 0
+  }
+}

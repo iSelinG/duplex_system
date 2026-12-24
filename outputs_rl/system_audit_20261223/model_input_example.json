@@ -1,0 +1,68 @@
+{
+  "id": "v3_554502",
+  "block_count": 93,
+  "first_gold_classes": [
+    0,
+    4,
+    4
+  ],
+  "header_ids": [
+    151670,
+    151672
+  ],
+  "audio_tokens_first2": [
+    [
+      176604,
+      180316
+    ],
+    [
+      168956,
+      181844
+    ]
+  ],
+  "state_input_ids_first2": [
+    151680,
+    151677
+  ],
+  "state_token_map": {
+    "idle": 151680,
+    "nonidle": 151681,
+    "complete": 151676,
+    "incomplete": 151678,
+    "backchannel": 151677
+  },
+  "logits_positions": [
+    3,
+    6
+  ],
+  "target_positions": [
+    4,
+    7
+  ],
+  "target_classes": [
+    0,
+    4
+  ],
+  "logits_shape": [
+    8,
+    5
+  ],
+  "top_class_at_pos3": 0,
+  "top_prob_at_pos3": 0.7982859015464783,
+  "probs_at_pos3": [
+    0.7983,
+    0.1446,
+    0.0001,
+    0.0001,
+    0.0569
+  ],
+  "top_class_at_pos6": 4,
+  "top_prob_at_pos6": 0.609461784362793,
+  "probs_at_pos6": [
+    0.1868,
+    0.2037,
+    0.0,
+    0.0,
+    0.6095
+  ]
+}

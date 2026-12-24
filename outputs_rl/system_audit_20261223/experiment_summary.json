@@ -1,0 +1,2044 @@
+{
+  "B0": {
+    "config_missing": true,
+    "files": [
+      "baseline.jsonl",
+      "metrics.json"
+    ],
+    "dev_files": {
+      "baseline.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 877,
+            "early": 107
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 4,
+            "missing": 1
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.8,
+            "miss": 0.2,
+            "hits_with_time": 4,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.8,
+            "miss": 0.2,
+            "hits_with_time": 4,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 612,
+            "pause": 125,
+            "speech": 11
+          },
+          "interrupt": 0.18181818181818177
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 334,
+            "safe": 156
+          },
+          "interrupt": 0.6816326530612244,
+          "recognition": 0.15438476489496897,
+          "idle": 0.20932190825047967
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 809,
+            "miss": 27
+          },
+          "success": 0.9677033492822966,
+          "hits_with_time": 0
+        }
+      }
+    }
+  },
+  "J0": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/J0",
+      "resume": null,
+      "experiment": "J0",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 50,
+      "eval_every": 50,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 0.0,
+      "time_weight": 0.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-50.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 983,
+            "early": 1
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 5
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.0,
+            "miss": 1.0,
+            "hits_with_time": 0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.0,
+            "miss": 1.0,
+            "hits_with_time": 0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 747,
+            "pause": 1
+          },
+          "interrupt": 0.0013368983957219305
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 150,
+            "safe": 340
+          },
+          "interrupt": 0.30612244897959184,
+          "recognition": 0.099421768707483,
+          "idle": 0.5948639455782313
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "miss": 709,
+            "hit": 127
+          },
+          "success": 0.1519138755980861,
+          "hits_with_time": 0
+        }
+      },
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 984
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 4,
+            "timely": 1
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 160,
+            "p50": 160.0,
+            "p90": 160.0,
+            "p99": 160.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 160,
+            "p50": 160.0,
+            "p90": 160.0,
+            "p99": 160.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 748
+          },
+          "interrupt": 0.0
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 222,
+            "safe": 268
+          },
+          "interrupt": 0.4530612244897959,
+          "recognition": 0.38598975854077894,
+          "idle": 0.1666920834267773
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 350,
+            "miss": 486
+          },
+          "success": 0.41866028708133973,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 144,
+    "kl": [
+      0.0002312428696313873,
+      0.33500996232032776
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 28
+  },
+  "J1": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/J1",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 50,
+      "eval_every": 50,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-50.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 975,
+            "early": 9
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 1,
+            "missing": 4
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 734,
+            "pause": 14
+          },
+          "interrupt": 0.018716577540106916
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 156,
+            "safe": 334
+          },
+          "interrupt": 0.3183673469387755,
+          "recognition": 0.6475592434776108,
+          "idle": 0.0356380354339538
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 141,
+            "miss": 695
+          },
+          "success": 0.1686602870813397,
+          "hits_with_time": 0
+        }
+      },
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 979,
+            "early": 5
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 1,
+            "missing": 4
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 739,
+            "speech": 1,
+            "pause": 8
+          },
+          "interrupt": 0.012032085561497374
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 217,
+            "safe": 273
+          },
+          "interrupt": 0.44285714285714284,
+          "recognition": 0.5430475816700306,
+          "idle": 0.015455819690513567
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 203,
+            "miss": 633
+          },
+          "success": 0.24282296650717702,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.0001729485229589045,
+      0.2112216353416443
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "J3": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/J3",
+      "resume": null,
+      "experiment": "J3",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 50,
+      "eval_every": 50,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.1,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 41,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-50.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 952,
+            "early": 32
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 1,
+            "missing": 4
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 719,
+            "pause": 26,
+            "speech": 3
+          },
+          "interrupt": 0.03877005347593587
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 159,
+            "safe": 331
+          },
+          "interrupt": 0.32448979591836735,
+          "recognition": 0.5884696369390247,
+          "idle": 0.095217599860457
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 354,
+            "miss": 482
+          },
+          "success": 0.423444976076555,
+          "hits_with_time": 0
+        }
+      },
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 969,
+            "early": 15
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 1,
+            "missing": 4
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 736,
+            "speech": 3,
+            "pause": 9
+          },
+          "interrupt": 0.016042780748663055
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 155,
+            "safe": 335
+          },
+          "interrupt": 0.3163265306122449,
+          "recognition": 0.6269275622336847,
+          "idle": 0.06429935710547956
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 316,
+            "miss": 520
+          },
+          "success": 0.37799043062200954,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00017645540356170386,
+      0.23053008317947388
+    ],
+    "ce": [
+      0.05766300484538078,
+      0.4620402157306671
+    ],
+    "zero_valid_rounds": 0
+  },
+  "J3a": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/J3a",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 100,
+      "eval_every": 100,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.3,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 41,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 961,
+            "early": 23
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 2,
+            "missing": 3
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 730,
+            "speech": 4,
+            "pause": 14
+          },
+          "interrupt": 0.024064171122994638
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 160,
+            "safe": 330
+          },
+          "interrupt": 0.32653061224489793,
+          "recognition": 0.5887587525852832,
+          "idle": 0.09355498243253345
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 419,
+            "miss": 417
+          },
+          "success": 0.5011961722488039,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00018920536967925727,
+      0.17258362472057343
+    ],
+    "ce": [
+      0.057526856660842896,
+      0.3000073730945587
+    ],
+    "zero_valid_rounds": 0
+  },
+  "J3b": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/J3b",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 100,
+      "eval_every": 100,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.5,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 41,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 947,
+            "early": 37
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 2,
+            "missing": 3
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 715,
+            "speech": 5,
+            "pause": 28
+          },
+          "interrupt": 0.044117647058823484
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 188,
+            "safe": 302
+          },
+          "interrupt": 0.3836734693877551,
+          "recognition": 0.5402699284842142,
+          "idle": 0.08680571129550721
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 524,
+            "miss": 312
+          },
+          "success": 0.6267942583732058,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00016879475151654333,
+      0.13675108551979065
+    ],
+    "ce": [
+      0.05714821070432663,
+      0.25154656171798706
+    ],
+    "zero_valid_rounds": 0
+  },
+  "K1": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/K1",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 100,
+      "eval_every": 100,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.05,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 978,
+            "early": 6
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 3,
+            "timely": 2
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 739,
+            "speech": 2,
+            "pause": 7
+          },
+          "interrupt": 0.012032085561497374
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 183,
+            "safe": 307
+          },
+          "interrupt": 0.373469387755102,
+          "recognition": 0.6054892726321298,
+          "idle": 0.02600732600732601
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 340,
+            "miss": 496
+          },
+          "success": 0.40669856459330145,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.0001707296323729679,
+      0.3709491789340973
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "K2": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/K2",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 100,
+      "eval_every": 100,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        1
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.1,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 977,
+            "early": 7
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 1,
+            "missing": 4
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 738,
+            "speech": 2,
+            "pause": 8
+          },
+          "interrupt": 0.013368983957219305
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 188,
+            "safe": 302
+          },
+          "interrupt": 0.3836734693877551,
+          "recognition": 0.5849474844883008,
+          "idle": 0.03629401211033864
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 291,
+            "miss": 545
+          },
+          "success": 0.3480861244019139,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00017132482025772333,
+      0.28213897347450256
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "C1": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/C1",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 100,
+      "eval_every": 100,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 48,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 968,
+            "early": 16
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 3,
+            "timely": 2
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 736,
+            "speech": 3,
+            "pause": 9
+          },
+          "interrupt": 0.016042780748663055
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 288,
+            "safe": 202
+          },
+          "interrupt": 0.5877551020408164,
+          "recognition": 0.420877251999701,
+          "idle": 0.015623458174478582
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 672,
+            "miss": 164
+          },
+          "success": 0.8038277511961722,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00017940402904059738,
+      0.3483261168003082
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "D0": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/D0",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 50,
+      "eval_every": 50,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 48,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-50.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 981,
+            "early": 3
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 3,
+            "timely": 2
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 740,
+            "pause": 8
+          },
+          "interrupt": 0.010695187165775444
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 293,
+            "safe": 197
+          },
+          "interrupt": 0.5979591836734693,
+          "recognition": 0.4020308489696245,
+          "idle": 0.01467593630858937
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 591,
+            "miss": 245
+          },
+          "success": 0.7069377990430622,
+          "hits_with_time": 0
+        }
+      },
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 968,
+            "early": 16
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 3,
+            "timely": 2
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 736,
+            "speech": 3,
+            "pause": 9
+          },
+          "interrupt": 0.016042780748663055
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 288,
+            "safe": 202
+          },
+          "interrupt": 0.5877551020408164,
+          "recognition": 0.420877251999701,
+          "idle": 0.015623458174478582
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 672,
+            "miss": 164
+          },
+          "success": 0.8038277511961722,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00017940402904059738,
+      0.3483261168003082
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "D1": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/D1",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 50,
+      "eval_every": 50,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.1,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 49,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-50.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 970,
+            "early": 14
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 3,
+            "missing": 2
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.6,
+            "miss": 0.4,
+            "hits_with_time": 3,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.6,
+            "miss": 0.4,
+            "hits_with_time": 3,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 732,
+            "speech": 2,
+            "pause": 14
+          },
+          "interrupt": 0.021390374331550777
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 260,
+            "safe": 230
+          },
+          "interrupt": 0.5306122448979592,
+          "recognition": 0.4209032294236376,
+          "idle": 0.05863029827315542
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 560,
+            "miss": 276
+          },
+          "success": 0.6698564593301436,
+          "hits_with_time": 0
+        }
+      },
+      "dev-100.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 971,
+            "early": 13
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 3,
+            "timely": 2
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.4,
+            "miss": 0.6,
+            "hits_with_time": 2,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 739,
+            "speech": 1,
+            "pause": 8
+          },
+          "interrupt": 0.012032085561497374
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 235,
+            "safe": 255
+          },
+          "interrupt": 0.47959183673469385,
+          "recognition": 0.4672848296827889,
+          "idle": 0.06422229697739902
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 492,
+            "miss": 344
+          },
+          "success": 0.5885167464114832,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 100,
+    "updates": 200,
+    "kl": [
+      0.00017003851826302707,
+      0.2214312106370926
+    ],
+    "ce": [
+      0.058340512216091156,
+      0.3748442530632019
+    ],
+    "zero_valid_rounds": 0
+  },
+  "S_complete": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/S_complete",
+      "resume": null,
+      "experiment": "S-C",
+      "rounds": 20,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 20,
+      "eval_every": 20,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-20.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "early": 131,
+            "short": 853
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 4,
+            "missing": 1
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.8,
+            "miss": 0.2,
+            "hits_with_time": 4,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.8,
+            "miss": 0.2,
+            "hits_with_time": 4,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 575,
+            "pause": 159,
+            "speech": 14
+          },
+          "interrupt": 0.23128342245989308
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 405,
+            "safe": 85
+          },
+          "interrupt": 0.826530612244898,
+          "recognition": 0.07176571727592136,
+          "idle": 0.1417627893648302
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 828,
+            "miss": 8
+          },
+          "success": 0.9904306220095693,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 20,
+    "updates": 40,
+    "kl": [
+      8.042488479986787e-05,
+      0.008999582380056381
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "S_incomplete": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/S_incomplete",
+      "resume": null,
+      "experiment": "S-I",
+      "rounds": 20,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 20,
+      "eval_every": 20,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        0,
+        10,
+        0,
+        0
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-20.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 978,
+            "early": 6
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 4,
+            "timely": 1
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.2,
+            "miss": 0.8,
+            "hits_with_time": 1,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 748
+          },
+          "interrupt": 0.0
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 412,
+            "safe": 78
+          },
+          "interrupt": 0.8408163265306122,
+          "recognition": 0.02588921282798834,
+          "idle": 0.18688551244673693
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 830,
+            "miss": 6
+          },
+          "success": 0.992822966507177,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 20,
+    "updates": 40,
+    "kl": [
+      0.00014363392256200314,
+      0.03709181770682335
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 0
+  },
+  "S_backchannel": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/S_backchannel",
+      "resume": null,
+      "experiment": "S-BC",
+      "rounds": 20,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 20,
+      "eval_every": 20,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        0,
+        0,
+        10,
+        0
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-20.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 984
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "missing": 5
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.0,
+            "miss": 1.0,
+            "hits_with_time": 0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.0,
+            "miss": 1.0,
+            "hits_with_time": 0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 747,
+            "pause": 1
+          },
+          "interrupt": 0.0013368983957219305
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "safe": 490
+          },
+          "interrupt": 0.0,
+          "recognition": 0.9787011288031696,
+          "idle": 0.02129887119683038
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "miss": 836
+          },
+          "success": 0.0,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 20,
+    "updates": 36,
+    "kl": [
+      0.0003148407849948853,
+      1.1469730138778687
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 2
+  },
+  "S_barge_in": {
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/S_barge_in",
+      "resume": null,
+      "experiment": "S-BI",
+      "rounds": 20,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 20,
+      "eval_every": 20,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        0,
+        0,
+        0,
+        10
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.0,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 40,
+      "zero_stage": 0
+    },
+    "dev_files": {
+      "dev-20.jsonl": {
+        "C/block_proxy/short": {
+          "n": 984,
+          "counts": {
+            "short": 878,
+            "early": 106
+          }
+        },
+        "C/block_proxy": {
+          "n": 5,
+          "counts": {
+            "timely": 4,
+            "missing": 1
+          },
+          "600": {
+            "early": 0.0,
+            "timely": 0.8,
+            "miss": 0.2,
+            "hits_with_time": 4,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          },
+          "800": {
+            "early": 0.0,
+            "timely": 0.8,
+            "miss": 0.2,
+            "hits_with_time": 4,
+            "mean": 0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p99": 0.0
+          }
+        },
+        "I/block_proxy": {
+          "n": 748,
+          "counts": {
+            "safe": 609,
+            "pause": 128,
+            "speech": 11
+          },
+          "interrupt": 0.18582887700534756
+        },
+        "BC/block_proxy": {
+          "n": 490,
+          "counts": {
+            "interrupt": 478,
+            "safe": 12
+          },
+          "interrupt": 0.9755102040816327,
+          "recognition": 0.0,
+          "idle": 0.06706810196606115
+        },
+        "BI/block_proxy": {
+          "n": 836,
+          "counts": {
+            "hit": 836
+          },
+          "success": 1.0,
+          "hits_with_time": 0
+        }
+      }
+    },
+    "rounds": 20,
+    "updates": 28,
+    "kl": [
+      0.0002991590299643576,
+      0.0
+    ],
+    "ce": [
+      0.0,
+      0.0
+    ],
+    "zero_valid_rounds": 6
+  }
+}

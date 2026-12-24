@@ -1,0 +1,421 @@
+{
+  "audit_time_utc": "2026-12-23T12:41:48Z",
+  "workspace": "/data/s00930307/2012_training/rl-training-20261222",
+  "git": "no git repository (not a git worktree)",
+  "versions": {
+    "python": "3.11.15",
+    "torch": "2.10.0+cu128",
+    "transformers": "4.57.6",
+    "accelerate": "1.12.0",
+    "deepspeed": "0.19.2",
+    "matplotlib": "3.11.1"
+  },
+  "gpu": {
+    "name": "NVIDIA H200",
+    "memory_total_mib": 143771,
+    "count": 8,
+    "note": "all 8 GPUs occupied during audit; D2 on GPU2; new diagnostics ran on CPU"
+  },
+  "d2": {
+    "status": "completed",
+    "exit_code": 0,
+    "start": "2026-12-23 09:47 UTC",
+    "end": "2026-12-23 12:09 UTC",
+    "config": {
+      "model": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/out_2ep/checkpoint-1370",
+      "data": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/train.jsonl",
+      "manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "val": "/data/s00930307/vad_data_pipline/api_relabel/train_v3_api/val.jsonl",
+      "val_manifest": "/data/s00930307/vad_data_pipline/api_relabel/manifests/v3_api_ready.jsonl",
+      "out": "outputs_rl/D2",
+      "resume": null,
+      "experiment": "J1",
+      "rounds": 100,
+      "seed": 42,
+      "lr": 1e-06,
+      "save_every": 50,
+      "eval_every": 50,
+      "ref_cpu": false,
+      "cpu": false,
+      "index_only": false,
+      "trace": false,
+      "scene_counts": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "group_size": 4,
+      "update_epochs": 2,
+      "temperature": 1.0,
+      "kl_beta": 0.02,
+      "clip_epsilon": 0.2,
+      "semantic_weight": 1.0,
+      "time_weight": 1.0,
+      "sft_alpha": 0.1,
+      "ce_data2": "outputs_rl/data_pools/semanticvad_zh.jsonl",
+      "ce_lambda": 0.1,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "max_grad_norm": 1.0,
+      "max_length": 640,
+      "attn_impl": "sdpa",
+      "world": 1,
+      "accumulation": 49,
+      "zero_stage": 0
+    },
+    "final_round": 100,
+    "final_updates": 200,
+    "final_metrics": {
+      "kl": 0.1570417582988739,
+      "ce": 0.30901145935058594,
+      "ce_replay": 0.3365240693092346,
+      "ce_sem": 0.06139783933758736,
+      "ce_replay_grad": 28.610322952270508,
+      "ce_sem_grad": 9.186474800109863,
+      "total_loss": 0.03125897853635252,
+      "valid_groups": 7,
+      "state_entropy": 1.1762800449492437,
+      "prob_idle": 0.28770194202661514,
+      "prob_nonidle": 0.3751242483655612,
+      "prob_complete": 0.00437677182223221,
+      "prob_incomplete": 0.014664527184019486,
+      "prob_backchannel": 0.31813251972198486
+    },
+    "dev50": {
+      "complete_short_early": "24/984",
+      "complete_short_early_pct": 2.44,
+      "complete_normal_timely": "3/5",
+      "incomplete_interrupt": "23/748",
+      "incomplete_interrupt_pct": 3.07,
+      "backchannel_interrupt": "243/490",
+      "backchannel_interrupt_pct": 49.59,
+      "backchannel_recognition": 0.4486,
+      "backchannel_idle": 0.066,
+      "bargein_success": "543/836",
+      "bargein_success_pct": 64.95
+    },
+    "dev100": {
+      "complete_short_early": "19/984",
+      "complete_short_early_pct": 1.93,
+      "complete_normal_timely": "3/5",
+      "incomplete_interrupt": "18/748",
+      "incomplete_interrupt_pct": 2.41,
+      "backchannel_interrupt": "258/490",
+      "backchannel_interrupt_pct": 52.65,
+      "backchannel_recognition": 0.4136,
+      "backchannel_idle": 0.0753,
+      "bargein_success": "599/836",
+      "bargein_success_pct": 71.65
+    },
+    "dev100_pass_6_5": false
+  },
+  "data": {
+    "pools": {
+      "train_PoolAB": {
+        "n": 437899,
+        "blocks_total": 15218231,
+        "hours": 676.37,
+        "blocks_mean": 34.75,
+        "blocks_p50": 24.0,
+        "blocks_p90": 74.0,
+        "blocks_max": 183,
+        "blocks_min": 1,
+        "seconds_mean": 5.56,
+        "seconds_p50": 3.84,
+        "seconds_p90": 11.84,
+        "seconds_max": 29.3
+      },
+      "val": {
+        "n": 2000,
+        "blocks_total": 45432,
+        "hours": 2.02,
+        "blocks_mean": 22.72,
+        "blocks_p50": 16.0,
+        "blocks_p90": 55.0,
+        "blocks_max": 137,
+        "blocks_min": 2,
+        "seconds_mean": 3.63,
+        "seconds_p50": 2.56,
+        "seconds_p90": 8.8,
+        "seconds_max": 21.9
+      },
+      "PoolC_SemanticVAD_ZH": {
+        "n": 2434,
+        "blocks_total": 48629,
+        "hours": 2.16,
+        "blocks_mean": 19.98,
+        "blocks_p50": 20.0,
+        "blocks_p90": 25.0,
+        "blocks_max": 39,
+        "blocks_min": 5,
+        "seconds_mean": 3.2,
+        "seconds_p50": 3.2,
+        "seconds_p90": 4.0,
+        "seconds_max": 6.2
+      }
+    },
+    "train_events": {
+      "BC": 146197,
+      "C": 431213,
+      "I": 270115,
+      "BI": 1151
+    },
+    "val_events": {
+      "BC": 490,
+      "I": 748,
+      "BI": 836,
+      "C": 989
+    },
+    "train_event_clips": {
+      "BC": 120607,
+      "C": 275417,
+      "I": 172360,
+      "BI": 1151
+    },
+    "val_event_clips": {
+      "BC": 437,
+      "I": 467,
+      "BI": 836,
+      "C": 790
+    },
+    "train_event_modes": {
+      "BC/block_proxy": 146197,
+      "C/block_proxy": 431213,
+      "I/block_proxy": 270115,
+      "BI/block_proxy": 1151
+    },
+    "val_event_modes": {
+      "BC/block_proxy": 490,
+      "I/block_proxy": 748,
+      "BI/block_proxy": 836,
+      "C/block_proxy": 989
+    },
+    "bi_screening_clips": {
+      "train": 1207,
+      "val": 856
+    },
+    "bi_screening_no_N": {
+      "train": 56,
+      "val": 20
+    },
+    "complete_short": {
+      "train": 383150,
+      "val": 984,
+      "train_total": 431213,
+      "val_total": 989
+    },
+    "label_sources_present_rows": {
+      "train": 0,
+      "val": 0
+    },
+    "rl_events_present_rows": {
+      "train": 0,
+      "val": 0
+    },
+    "overlap": {
+      "ids": 0,
+      "audio_sha256": 6,
+      "manifest_audio_sha256": 0,
+      "source_id": 0,
+      "source_group_id": 0,
+      "source_sha256": 6,
+      "source_audio": 0,
+      "train_dup_sha_rows": 10424,
+      "val_dup_sha_rows": 2,
+      "train_unique_sha": 427475,
+      "val_unique_sha": 1998,
+      "train_unique_source_group_id": 437899,
+      "val_unique_source_group_id": 2000
+    },
+    "val_tail_split_confirmed": true,
+    "val_split_field": {
+      "train": 2000
+    }
+  },
+  "code_versions": {
+    "current_soulx_rl_sha256": {
+      "__init__.py": "60dc6f9432950a45a0bc106692c252832ba43e1bc4ec4476d7f72062aecdd6c8",
+      "data.py": "95d21e662c9e02ba323c5f5acd2f20c9a0483a9ce9b582ee587f39a8ea8f261e",
+      "evaluation.py": "8192e176ddc9e64eb069c9dd41473c7a9833e3bae3a64c8689cb313ce0d8c5d8",
+      "events.py": "4160bc7d4db427413d533f5dfa663c6d8ea282a0c74f9652a3f09330b02f0f53",
+      "loss.py": "11bc62f1147f53953b32753ed322a787eda10e11bedba611686b927717bb7905",
+      "policy.py": "9431efdac2731b1a10837bd5effb83333dc1939d8de3950dd448817357b841bc",
+      "reward.py": "7d7c5ee2e42d36fa6f9347f69b5b2a9074cccaa895a86abc4634bf479350b45e",
+      "train.py": "cbecfc025295d19c4b6593d5b21c99d54c3ad504eef510be7ac4dd51445cc71d"
+    },
+    "original_zip_sha256": {
+      "__init__.py": "60dc6f9432950a45a0bc106692c252832ba43e1bc4ec4476d7f72062aecdd6c8",
+      "data.py": "95d21e662c9e02ba323c5f5acd2f20c9a0483a9ce9b582ee587f39a8ea8f261e",
+      "evaluation.py": "8192e176ddc9e64eb069c9dd41473c7a9833e3bae3a64c8689cb313ce0d8c5d8",
+      "events.py": "4160bc7d4db427413d533f5dfa663c6d8ea282a0c74f9652a3f09330b02f0f53",
+      "loss.py": "11bc62f1147f53953b32753ed322a787eda10e11bedba611686b927717bb7905",
+      "policy.py": "65c5e8bab9f02ac61515442ced93e4cbd133af2d2bf98db5de82f30ec46ba684",
+      "reward.py": "7d7c5ee2e42d36fa6f9347f69b5b2a9074cccaa895a86abc4634bf479350b45e",
+      "train.py": "f3dea818104558694263e712f24079792bda2666220acffe323088459c51419d"
+    },
+    "modified_vs_zip": [
+      "soulx_rl/policy.py",
+      "soulx_rl/train.py"
+    ],
+    "per_experiment_snapshots": "missing; cannot verify per-run hash"
+  },
+  "key_results": {
+    "B0": {
+      "early": "107/984",
+      "timely": "4/5",
+      "incomplete_interrupt": "136/748",
+      "backchannel_interrupt": "334/490",
+      "backchannel_recognition": 0.1544,
+      "bargein": "809/836"
+    },
+    "C1_D0": {
+      "early": "16/984",
+      "timely": "2/5",
+      "incomplete_interrupt": "12/748",
+      "backchannel_interrupt": "288/490",
+      "backchannel_recognition": 0.4209,
+      "bargein": "672/836"
+    },
+    "D1": {
+      "early": "13/984",
+      "timely": "2/5",
+      "incomplete_interrupt": "9/748",
+      "backchannel_interrupt": "235/490",
+      "backchannel_recognition": 0.4673,
+      "bargein": "492/836"
+    },
+    "D2_dev50": {
+      "complete_short_early": "24/984",
+      "complete_short_early_pct": 2.44,
+      "complete_normal_timely": "3/5",
+      "incomplete_interrupt": "23/748",
+      "incomplete_interrupt_pct": 3.07,
+      "backchannel_interrupt": "243/490",
+      "backchannel_interrupt_pct": 49.59,
+      "backchannel_recognition": 0.4486,
+      "backchannel_idle": 0.066,
+      "bargein_success": "543/836",
+      "bargein_success_pct": 64.95
+    },
+    "D2_dev100": {
+      "complete_short_early": "19/984",
+      "complete_short_early_pct": 1.93,
+      "complete_normal_timely": "3/5",
+      "incomplete_interrupt": "18/748",
+      "incomplete_interrupt_pct": 2.41,
+      "backchannel_interrupt": "258/490",
+      "backchannel_interrupt_pct": 52.65,
+      "backchannel_recognition": 0.4136,
+      "backchannel_idle": 0.0753,
+      "bargein_success": "599/836",
+      "bargein_success_pct": 71.65
+    }
+  },
+  "probability_subset": {
+    "n_per_kind": 48,
+    "models": [
+      "B0",
+      "J1",
+      "C1",
+      "D1"
+    ],
+    "complete_anchor_P_complete_mean": {
+      "B0": 0.4876,
+      "J1": 0.0142,
+      "C1": 0.0179,
+      "D1": 0.0028
+    },
+    "BC_key_P_backchannel_nonidle": {
+      "B0": [
+        0.2022,
+        0.653
+      ],
+      "J1": [
+        0.072,
+        0.9263
+      ],
+      "C1": [
+        0.0654,
+        0.9187
+      ],
+      "D1": [
+        0.8014,
+        0.1833
+      ]
+    },
+    "BI_key_P_backchannel_nonidle": {
+      "B0": [
+        0.1666,
+        0.7909
+      ],
+      "J1": [
+        0.0318,
+        0.9645
+      ],
+      "C1": [
+        0.0153,
+        0.964
+      ],
+      "D1": [
+        0.9138,
+        0.0747
+      ]
+    }
+  },
+  "gradient_diagnostics": {
+    "target": "state_head.weight only; CPU; no optimizer.step; 2 batches x 2 seeds; 4 BC+4 BI events per batch",
+    "checkpoints": [
+      "B0(ckpt1370)",
+      "C1(final)",
+      "D1(final)"
+    ],
+    "files": [
+      "grad_diagnostics_B0.json",
+      "grad_diagnostics_C1.json",
+      "grad_diagnostics_D1.json"
+    ]
+  },
+  "missing_or_unverified": [
+    "per-experiment code snapshot/hash",
+    "B0 config.json",
+    "real ms timing fields (rl_events/decision_ms/duration_ms)",
+    "label_sources field (all rows)",
+    "speaker/dialogue/recording IDs",
+    "human event-accuracy verification",
+    "multi-GPU/DeepSpeed comparison",
+    "backbone/full-parameter gradient diagnostics",
+    "full val-set five-state probabilities",
+    "S-backchannel/S-barge-in probabilities",
+    "Easy-Turn for J1/C1/D1/D2",
+    "system-level assistant playback/stop latency"
+  ],
+  "files": {
+    "AUDIT_REPORT.md": "309f4021931e7f7f90dac4ca4a3704494af161b2c9e77bcf0dfe0ad9d97c8f3c",
+    "D2_dev100_summary.json": "b718efde19b5267656d155518e8e20e42a7b6ac0c7b5958615e75fc9afb4c21b",
+    "D2_dev50_summary.json": "e9fe7e6c59a5dbff9116aa5592e8708555059ebc06f47aa34fb5a4d887e8c9e9",
+    "audit_cpu_probe.py": "a02e8efe82cd18c33a724c5bffe2f2a515bcc6f9802b1634a6e2bb790fbfe342",
+    "audit_data_extended.py": "18fa26c83ce5e0a974a179cd7e45833608ef43a336e398b0fe1b57be581b007f",
+    "audit_fixed_samples.py": "b8142cd0a83be8ad0ece5f6272b0114621deb5eb5a12e3321b482405d27891c7",
+    "audit_grad_diagnostics.py": "cb447eef6c61afd7940c6032c936510e4bc5886295410497007733f0972f570a",
+    "audit_mask_stats.py": "f94fe4691565717f49ea1b2135b4588a37ab9c9d82afb1fa601cae89af23487f",
+    "audit_probability_diagnostics.py": "d98fd361ef93b9f102bebaa2de82bdc74d46f5defba196034832816cabfd4f73",
+    "audit_reward_examples.py": "a82c4b249e084481c3a1ac62f065e150e2ec536b103ed810aafdd44873041e4c",
+    "event_examples.json": "1968bd5f5c9bf1af96101fa85dd5a894ebfc08c225321448def335c0ad111ce8",
+    "experiment_configs.json": "07396efe116ea0e24c0e174653bc1d160afd88c8a7809a1210a6f1992d4d6519",
+    "experiment_summary.json": "a6f3fab8961d4b9e8810377357cf253e8b297f913228eaa9e3de567ea489c7df",
+    "extended_data_stats.json": "234f253ff66e4220a7af9233f3e003cfcd82405926447b8b06dac1d7518c4641",
+    "fixed_sample_summary.json": "db5bb04d4b8a8eb34be135bda9f6647de86099592f09f100662dd77a0a915fb7",
+    "grad_diagnostics_B0.json": "9ebb755c1aace286d5fb96c6a2080c29f75da6837845ec9b3cd302d53f405fcc",
+    "grad_diagnostics_C1.json": "5651747c7e3e8f89bb5d774de9a9e48b18bec41d4749859772d48cc5a9076c0b",
+    "grad_diagnostics_D1.json": "5adc8cd78e4c1cc9e7ab534eba47876ca869e7149dec69b9a2df7f5d56c28e68",
+    "mask_stats.json": "ad3d89ab2aca2ece7df1ad754329dc6631aa3310bfc2d770ebfd815584012655",
+    "model_input_example.json": "637d19cd35223ad670e9469ecb097dbb7f6d3ae44817b8d2b21957be9c05c8d4",
+    "old_replay_logp_probe.json": "2ab6919ce0e6a3d7bd4727f7eeec814c23ca9fe73e704d029ffeeb818e9d3993",
+    "per_event_predictions.jsonl": "9f8df7e9960ec92aa288069705b2b7eaefcb637646e18359609bec7f01cfc6da",
+    "probability_diagnostics.json": "99feae271d07ff454d39ff964287a23c632c7c28e10f473b49cd454135dfc62c",
+    "representative_samples.json": "958944f4e178a23e0cd0a9f58e1f6588ced330e1c58e2c04b8a869ab2b0a3d40",
+    "reward_examples.json": "ff11ea8d14aa3b18c66b3c6c49f4eab3491d12941f6fac18403203a60efceba9",
+    "trajectory_example.json": "79d3581631944cd23694e6bdcea9f565f0de3efe1ab960102c77fe7e8e96b745"
+  }
+}

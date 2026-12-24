@@ -1,0 +1,4238 @@
+{
+  "n_models": {
+    "B0": 3063,
+    "J0": 3063,
+    "J1": 3063,
+    "C1": 3063,
+    "D0": 3063,
+    "D1": 3063,
+    "S_backchannel": 3063,
+    "S_barge_in": 3063
+  },
+  "transitions": {
+    "B0->J1": {
+      "C": {
+        "n": 989,
+        "outcome_transitions": {
+          "early->early": 5,
+          "early->short": 102,
+          "missing->missing": 1,
+          "short->short": 877,
+          "timely->missing": 3,
+          "timely->timely": 1
+        },
+        "good_transitions": {
+          "1->1": 878,
+          "0->1": 102,
+          "1->0": 3,
+          "0->0": 6
+        },
+        "improved": 109,
+        "worsened": 620,
+        "same": 260,
+        "reward_delta_mean": -0.6461
+      },
+      "I": {
+        "n": 748,
+        "outcome_transitions": {
+          "pause->pause": 8,
+          "pause->safe": 117,
+          "safe->safe": 612,
+          "speech->safe": 10,
+          "speech->speech": 1
+        },
+        "good_transitions": {
+          "1->1": 612,
+          "0->1": 127,
+          "0->0": 9
+        },
+        "improved": 140,
+        "worsened": 323,
+        "same": 285,
+        "reward_delta_mean": 0.4734
+      },
+      "BC": {
+        "n": 490,
+        "outcome_transitions": {
+          "interrupt->interrupt": 173,
+          "interrupt->safe": 161,
+          "safe->interrupt": 44,
+          "safe->safe": 112
+        },
+        "good_transitions": {
+          "0->1": 161,
+          "0->0": 173,
+          "1->1": 112,
+          "1->0": 44
+        },
+        "improved": 233,
+        "worsened": 67,
+        "same": 190,
+        "reward_delta_mean": 1.4503
+      },
+      "BI": {
+        "n": 836,
+        "outcome_transitions": {
+          "hit->hit": 200,
+          "hit->miss": 609,
+          "miss->hit": 3,
+          "miss->miss": 24
+        },
+        "good_transitions": {
+          "1->0": 609,
+          "1->1": 200,
+          "0->1": 3,
+          "0->0": 24
+        },
+        "improved": 7,
+        "worsened": 640,
+        "same": 189,
+        "reward_delta_mean": -3.6286
+      }
+    },
+    "B0->C1": {
+      "C": {
+        "n": 989,
+        "outcome_transitions": {
+          "early->early": 15,
+          "early->short": 92,
+          "missing->missing": 1,
+          "short->early": 1,
+          "short->short": 876,
+          "timely->missing": 2,
+          "timely->timely": 2
+        },
+        "good_transitions": {
+          "1->1": 878,
+          "0->1": 92,
+          "1->0": 3,
+          "0->0": 16
+        },
+        "improved": 99,
+        "worsened": 514,
+        "same": 376,
+        "reward_delta_mean": -0.5305
+      },
+      "I": {
+        "n": 748,
+        "outcome_transitions": {
+          "pause->pause": 9,
+          "pause->safe": 116,
+          "safe->safe": 612,
+          "speech->safe": 8,
+          "speech->speech": 3
+        },
+        "good_transitions": {
+          "1->1": 612,
+          "0->1": 124,
+          "0->0": 12
+        },
+        "improved": 196,
+        "worsened": 139,
+        "same": 413,
+        "reward_delta_mean": 0.6722
+      },
+      "BC": {
+        "n": 490,
+        "outcome_transitions": {
+          "interrupt->interrupt": 224,
+          "interrupt->safe": 110,
+          "safe->interrupt": 64,
+          "safe->safe": 92
+        },
+        "good_transitions": {
+          "0->0": 224,
+          "1->0": 64,
+          "0->1": 110,
+          "1->1": 92
+        },
+        "improved": 192,
+        "worsened": 82,
+        "same": 216,
+        "reward_delta_mean": 0.6934
+      },
+      "BI": {
+        "n": 836,
+        "outcome_transitions": {
+          "hit->hit": 653,
+          "hit->miss": 156,
+          "miss->hit": 19,
+          "miss->miss": 8
+        },
+        "good_transitions": {
+          "1->1": 653,
+          "1->0": 156,
+          "0->1": 19,
+          "0->0": 8
+        },
+        "improved": 22,
+        "worsened": 424,
+        "same": 390,
+        "reward_delta_mean": -0.9537
+      }
+    },
+    "C1->D1": {
+      "C": {
+        "n": 989,
+        "outcome_transitions": {
+          "early->early": 5,
+          "early->short": 11,
+          "missing->missing": 3,
+          "short->early": 8,
+          "short->short": 960,
+          "timely->timely": 2
+        },
+        "good_transitions": {
+          "1->1": 962,
+          "0->0": 8,
+          "1->0": 8,
+          "0->1": 11
+        },
+        "improved": 95,
+        "worsened": 118,
+        "same": 776,
+        "reward_delta_mean": -0.0024
+      },
+      "I": {
+        "n": 748,
+        "outcome_transitions": {
+          "pause->pause": 5,
+          "pause->safe": 4,
+          "safe->pause": 3,
+          "safe->safe": 733,
+          "speech->safe": 2,
+          "speech->speech": 1
+        },
+        "good_transitions": {
+          "1->1": 733,
+          "1->0": 3,
+          "0->1": 6,
+          "0->0": 6
+        },
+        "improved": 58,
+        "worsened": 158,
+        "same": 532,
+        "reward_delta_mean": -0.0557
+      },
+      "BC": {
+        "n": 490,
+        "outcome_transitions": {
+          "interrupt->interrupt": 226,
+          "interrupt->safe": 62,
+          "safe->interrupt": 9,
+          "safe->safe": 193
+        },
+        "good_transitions": {
+          "0->0": 226,
+          "0->1": 62,
+          "1->1": 193,
+          "1->0": 9
+        },
+        "improved": 75,
+        "worsened": 35,
+        "same": 380,
+        "reward_delta_mean": 0.5256
+      },
+      "BI": {
+        "n": 836,
+        "outcome_transitions": {
+          "hit->hit": 448,
+          "hit->miss": 224,
+          "miss->hit": 44,
+          "miss->miss": 120
+        },
+        "good_transitions": {
+          "1->0": 224,
+          "0->0": 120,
+          "1->1": 448,
+          "0->1": 44
+        },
+        "improved": 139,
+        "worsened": 233,
+        "same": 464,
+        "reward_delta_mean": -0.9448
+      }
+    },
+    "C1->D0": {
+      "C": {
+        "n": 989,
+        "outcome_transitions": {
+          "early->early": 16,
+          "missing->missing": 3,
+          "short->short": 968,
+          "timely->timely": 2
+        },
+        "good_transitions": {
+          "1->1": 970,
+          "0->0": 19
+        },
+        "improved": 0,
+        "worsened": 0,
+        "same": 989,
+        "reward_delta_mean": 0.0
+      },
+      "I": {
+        "n": 748,
+        "outcome_transitions": {
+          "pause->pause": 9,
+          "safe->safe": 736,
+          "speech->speech": 3
+        },
+        "good_transitions": {
+          "1->1": 736,
+          "0->0": 12
+        },
+        "improved": 0,
+        "worsened": 0,
+        "same": 748,
+        "reward_delta_mean": 0.0
+      },
+      "BC": {
+        "n": 490,
+        "outcome_transitions": {
+          "interrupt->interrupt": 288,
+          "safe->safe": 202
+        },
+        "good_transitions": {
+          "0->0": 288,
+          "1->1": 202
+        },
+        "improved": 0,
+        "worsened": 0,
+        "same": 490,
+        "reward_delta_mean": 0.0
+      },
+      "BI": {
+        "n": 836,
+        "outcome_transitions": {
+          "hit->hit": 672,
+          "miss->miss": 164
+        },
+        "good_transitions": {
+          "1->1": 672,
+          "0->0": 164
+        },
+        "improved": 0,
+        "worsened": 0,
+        "same": 836,
+        "reward_delta_mean": 0.0
+      }
+    },
+    "B0->D1": {
+      "C": {
+        "n": 989,
+        "outcome_transitions": {
+          "early->early": 13,
+          "early->short": 94,
+          "missing->missing": 1,
+          "short->short": 877,
+          "timely->missing": 2,
+          "timely->timely": 2
+        },
+        "good_transitions": {
+          "1->1": 879,
+          "0->1": 94,
+          "1->0": 2,
+          "0->0": 14
+        },
+        "improved": 95,
+        "worsened": 522,
+        "same": 372,
+        "reward_delta_mean": -0.533
+      },
+      "I": {
+        "n": 748,
+        "outcome_transitions": {
+          "pause->pause": 8,
+          "pause->safe": 117,
+          "safe->safe": 612,
+          "speech->safe": 10,
+          "speech->speech": 1
+        },
+        "good_transitions": {
+          "1->1": 612,
+          "0->1": 127,
+          "0->0": 9
+        },
+        "improved": 183,
+        "worsened": 197,
+        "same": 368,
+        "reward_delta_mean": 0.6164
+      },
+      "BC": {
+        "n": 490,
+        "outcome_transitions": {
+          "interrupt->interrupt": 200,
+          "interrupt->safe": 134,
+          "safe->interrupt": 35,
+          "safe->safe": 121
+        },
+        "good_transitions": {
+          "0->0": 200,
+          "0->1": 134,
+          "1->0": 35,
+          "1->1": 121
+        },
+        "improved": 200,
+        "worsened": 41,
+        "same": 249,
+        "reward_delta_mean": 1.219
+      },
+      "BI": {
+        "n": 836,
+        "outcome_transitions": {
+          "hit->hit": 489,
+          "hit->miss": 320,
+          "miss->hit": 3,
+          "miss->miss": 24
+        },
+        "good_transitions": {
+          "1->0": 320,
+          "1->1": 489,
+          "0->1": 3,
+          "0->0": 24
+        },
+        "improved": 4,
+        "worsened": 337,
+        "same": 495,
+        "reward_delta_mean": -1.8985
+      }
+    }
+  },
+  "confusion": {
+    "B0": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            1299,
+            75,
+            80,
+            61,
+            1
+          ],
+          [
+            291,
+            17946,
+            70,
+            49,
+            369
+          ],
+          [
+            78,
+            175,
+            625,
+            107,
+            4
+          ],
+          [
+            27,
+            78,
+            45,
+            185,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.929936,
+        "key_region_accuracy_macro_per_event": 0.919114,
+        "all_block_confusion_true_by_pred": [
+          [
+            3642,
+            227,
+            102,
+            112,
+            48
+          ],
+          [
+            387,
+            22870,
+            98,
+            62,
+            435
+          ],
+          [
+            104,
+            229,
+            785,
+            137,
+            4
+          ],
+          [
+            29,
+            96,
+            55,
+            246,
+            1
+          ],
+          [
+            95,
+            274,
+            2,
+            1,
+            117
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1695,
+          "1": 18274,
+          "2": 820,
+          "3": 402,
+          "4": 375,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.872916,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 78,
+            "1": 175,
+            "2": 625,
+            "3": 107,
+            "4": 4,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 968,
+            "1": 51,
+            "2": 72,
+            "3": 37,
+            "4": 1,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            646,
+            54,
+            12,
+            66,
+            0
+          ],
+          [
+            200,
+            7779,
+            13,
+            54,
+            120
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            65,
+            180,
+            114,
+            386,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.9091,
+        "key_region_accuracy_macro_per_event": 0.881564,
+        "all_block_confusion_true_by_pred": [
+          [
+            2708,
+            225,
+            33,
+            142,
+            42
+          ],
+          [
+            371,
+            15175,
+            34,
+            98,
+            188
+          ],
+          [
+            16,
+            47,
+            104,
+            30,
+            0
+          ],
+          [
+            110,
+            287,
+            159,
+            668,
+            4
+          ],
+          [
+            101,
+            254,
+            0,
+            1,
+            76
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 911,
+          "1": 8013,
+          "2": 139,
+          "3": 506,
+          "4": 123,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.865608,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            349,
+            1415,
+            3,
+            21,
+            337
+          ]
+        ],
+        "key_region_accuracy_micro": 0.158588,
+        "key_region_accuracy_macro_per_event": 0.154385,
+        "all_block_confusion_true_by_pred": [
+          [
+            757,
+            57,
+            7,
+            13,
+            9
+          ],
+          [
+            13,
+            588,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            17,
+            3,
+            0
+          ],
+          [
+            1,
+            4,
+            3,
+            4,
+            0
+          ],
+          [
+            405,
+            1488,
+            3,
+            22,
+            376
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 349,
+          "1": 1415,
+          "2": 3,
+          "3": 21,
+          "4": 337,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "1": 256,
+              "0": 181,
+              "4": 53
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "1": 295,
+              "4": 86,
+              "0": 78
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "1": 864,
+              "4": 198,
+              "0": 90,
+              "3": 21,
+              "2": 3
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.908257,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            254,
+            10611,
+            46,
+            36,
+            350
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.939276,
+        "key_region_accuracy_macro_per_event": 0.929153,
+        "all_block_confusion_true_by_pred": [
+          [
+            1756,
+            132,
+            2,
+            22,
+            42
+          ],
+          [
+            254,
+            10611,
+            46,
+            36,
+            350
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            72,
+            120,
+            0,
+            1,
+            87
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 254,
+          "1": 10611,
+          "2": 46,
+          "3": 36,
+          "4": 350,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "0": 195,
+              "1": 622,
+              "4": 19
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "1": 779,
+              "0": 32,
+              "4": 25
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "1": 9210,
+              "3": 36,
+              "2": 46,
+              "0": 27,
+              "4": 306
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.971226,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "J0": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            905,
+            38,
+            4,
+            88,
+            481
+          ],
+          [
+            1588,
+            9292,
+            0,
+            49,
+            7796
+          ],
+          [
+            167,
+            141,
+            4,
+            304,
+            373
+          ],
+          [
+            59,
+            25,
+            0,
+            106,
+            146
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.477928,
+        "key_region_accuracy_macro_per_event": 0.448765,
+        "all_block_confusion_true_by_pred": [
+          [
+            3021,
+            162,
+            4,
+            118,
+            826
+          ],
+          [
+            2160,
+            11430,
+            0,
+            67,
+            10195
+          ],
+          [
+            226,
+            171,
+            5,
+            370,
+            487
+          ],
+          [
+            76,
+            32,
+            0,
+            133,
+            186
+          ],
+          [
+            93,
+            176,
+            0,
+            0,
+            220
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 2719,
+          "1": 9496,
+          "2": 8,
+          "3": 547,
+          "4": 8796,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.930505,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 167,
+            "1": 141,
+            "2": 4,
+            "3": 304,
+            "4": 373,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 687,
+            "1": 33,
+            "2": 4,
+            "3": 77,
+            "4": 328,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            473,
+            11,
+            0,
+            43,
+            251
+          ],
+          [
+            704,
+            4141,
+            0,
+            41,
+            3280
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            137,
+            84,
+            0,
+            235,
+            292
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.50031,
+        "key_region_accuracy_macro_per_event": 0.450393,
+        "all_block_confusion_true_by_pred": [
+          [
+            2241,
+            147,
+            2,
+            101,
+            659
+          ],
+          [
+            1227,
+            8326,
+            0,
+            70,
+            6243
+          ],
+          [
+            30,
+            33,
+            0,
+            63,
+            71
+          ],
+          [
+            207,
+            138,
+            0,
+            395,
+            488
+          ],
+          [
+            83,
+            158,
+            0,
+            0,
+            191
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1314,
+          "1": 4236,
+          "2": 0,
+          "3": 319,
+          "4": 3823,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.919387,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            302,
+            926,
+            0,
+            23,
+            874
+          ]
+        ],
+        "key_region_accuracy_micro": 0.411294,
+        "key_region_accuracy_macro_per_event": 0.38599,
+        "all_block_confusion_true_by_pred": [
+          [
+            711,
+            54,
+            1,
+            21,
+            56
+          ],
+          [
+            126,
+            319,
+            0,
+            2,
+            155
+          ],
+          [
+            6,
+            8,
+            0,
+            9,
+            7
+          ],
+          [
+            4,
+            1,
+            0,
+            2,
+            5
+          ],
+          [
+            347,
+            972,
+            0,
+            23,
+            952
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 302,
+          "1": 926,
+          "2": 0,
+          "3": 23,
+          "4": 874,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 148,
+              "0": 131,
+              "1": 210,
+              "3": 1
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "4": 188,
+              "1": 204,
+              "0": 67
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "4": 538,
+              "0": 104,
+              "1": 512,
+              "3": 22
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.938838,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1109,
+            5182,
+            0,
+            26,
+            4980
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.458706,
+        "key_region_accuracy_macro_per_event": 0.402911,
+        "all_block_confusion_true_by_pred": [
+          [
+            1695,
+            96,
+            0,
+            7,
+            156
+          ],
+          [
+            1109,
+            5182,
+            0,
+            26,
+            4980
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            47,
+            36,
+            0,
+            0,
+            197
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1109,
+          "1": 5182,
+          "2": 0,
+          "3": 26,
+          "4": 4980,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 340,
+              "1": 280,
+              "0": 216
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "4": 391,
+              "1": 326,
+              "0": 119
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "4": 4249,
+              "1": 4576,
+              "3": 26,
+              "0": 774
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.982793,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "J1": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            1180,
+            38,
+            20,
+            55,
+            223
+          ],
+          [
+            309,
+            5339,
+            1,
+            14,
+            13062
+          ],
+          [
+            699,
+            120,
+            69,
+            66,
+            35
+          ],
+          [
+            223,
+            28,
+            3,
+            56,
+            26
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.308078,
+        "key_region_accuracy_macro_per_event": 0.282278,
+        "all_block_confusion_true_by_pred": [
+          [
+            2447,
+            207,
+            21,
+            78,
+            1378
+          ],
+          [
+            424,
+            6504,
+            2,
+            17,
+            16905
+          ],
+          [
+            890,
+            147,
+            86,
+            82,
+            54
+          ],
+          [
+            289,
+            35,
+            3,
+            66,
+            34
+          ],
+          [
+            9,
+            128,
+            0,
+            0,
+            352
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 2411,
+          "1": 5525,
+          "2": 93,
+          "3": 191,
+          "4": 13346,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.901929,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 699,
+            "1": 120,
+            "2": 69,
+            "3": 66,
+            "4": 35,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 903,
+            "1": 33,
+            "2": 19,
+            "3": 44,
+            "4": 130,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            574,
+            20,
+            3,
+            38,
+            143
+          ],
+          [
+            162,
+            2856,
+            1,
+            12,
+            5135
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            472,
+            93,
+            5,
+            127,
+            51
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.367004,
+        "key_region_accuracy_macro_per_event": 0.326536,
+        "all_block_confusion_true_by_pred": [
+          [
+            1737,
+            227,
+            15,
+            90,
+            1081
+          ],
+          [
+            297,
+            6087,
+            2,
+            20,
+            9460
+          ],
+          [
+            108,
+            30,
+            24,
+            22,
+            13
+          ],
+          [
+            737,
+            177,
+            7,
+            222,
+            85
+          ],
+          [
+            3,
+            182,
+            0,
+            1,
+            246
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1208,
+          "1": 2969,
+          "2": 9,
+          "3": 177,
+          "4": 5329,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.8911,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            913,
+            0,
+            9,
+            1174
+          ]
+        ],
+        "key_region_accuracy_micro": 0.552471,
+        "key_region_accuracy_macro_per_event": 0.543048,
+        "all_block_confusion_true_by_pred": [
+          [
+            339,
+            110,
+            0,
+            12,
+            382
+          ],
+          [
+            8,
+            134,
+            0,
+            0,
+            460
+          ],
+          [
+            21,
+            5,
+            1,
+            1,
+            2
+          ],
+          [
+            5,
+            3,
+            0,
+            3,
+            1
+          ],
+          [
+            31,
+            979,
+            0,
+            9,
+            1275
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 29,
+          "1": 913,
+          "2": 0,
+          "3": 9,
+          "4": 1174,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 263,
+              "1": 215,
+              "0": 11,
+              "3": 1
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "4": 260,
+              "1": 198,
+              "0": 1
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "4": 651,
+              "1": 500,
+              "0": 17,
+              "3": 8
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.979205,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            164,
+            3175,
+            0,
+            9,
+            7949
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.281048,
+        "key_region_accuracy_macro_per_event": 0.226572,
+        "all_block_confusion_true_by_pred": [
+          [
+            740,
+            139,
+            0,
+            2,
+            1073
+          ],
+          [
+            164,
+            3175,
+            0,
+            9,
+            7949
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            46,
+            0,
+            0,
+            231
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 164,
+          "1": 3175,
+          "2": 0,
+          "3": 9,
+          "4": 7949,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 647,
+              "1": 176,
+              "0": 13
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "4": 655,
+              "1": 181
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "4": 6647,
+              "0": 151,
+              "1": 2818,
+              "3": 9
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.979639,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "C1": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            1206,
+            55,
+            12,
+            100,
+            143
+          ],
+          [
+            81,
+            15823,
+            13,
+            145,
+            2663
+          ],
+          [
+            140,
+            140,
+            153,
+            534,
+            22
+          ],
+          [
+            81,
+            33,
+            3,
+            201,
+            18
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.806037,
+        "key_region_accuracy_macro_per_event": 0.751761,
+        "all_block_confusion_true_by_pred": [
+          [
+            3143,
+            237,
+            16,
+            170,
+            565
+          ],
+          [
+            109,
+            19960,
+            18,
+            197,
+            3568
+          ],
+          [
+            189,
+            182,
+            182,
+            677,
+            29
+          ],
+          [
+            110,
+            44,
+            4,
+            246,
+            23
+          ],
+          [
+            6,
+            260,
+            0,
+            3,
+            220
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1508,
+          "1": 16051,
+          "2": 181,
+          "3": 980,
+          "4": 2846,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.859941,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 140,
+            "1": 140,
+            "2": 153,
+            "3": 534,
+            "4": 22,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 906,
+            "1": 43,
+            "2": 12,
+            "3": 85,
+            "4": 83,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            613,
+            28,
+            0,
+            48,
+            89
+          ],
+          [
+            40,
+            6592,
+            3,
+            99,
+            1432
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            168,
+            90,
+            9,
+            439,
+            42
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.788692,
+        "key_region_accuracy_macro_per_event": 0.710587,
+        "all_block_confusion_true_by_pred": [
+          [
+            2245,
+            254,
+            7,
+            138,
+            506
+          ],
+          [
+            82,
+            13040,
+            5,
+            186,
+            2553
+          ],
+          [
+            25,
+            44,
+            19,
+            102,
+            7
+          ],
+          [
+            263,
+            161,
+            17,
+            730,
+            57
+          ],
+          [
+            5,
+            237,
+            0,
+            1,
+            189
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 821,
+          "1": 6710,
+          "2": 12,
+          "3": 586,
+          "4": 1563,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.852415,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            1175,
+            0,
+            35,
+            886
+          ]
+        ],
+        "key_region_accuracy_micro": 0.416941,
+        "key_region_accuracy_macro_per_event": 0.420877,
+        "all_block_confusion_true_by_pred": [
+          [
+            587,
+            94,
+            0,
+            29,
+            133
+          ],
+          [
+            3,
+            546,
+            0,
+            3,
+            50
+          ],
+          [
+            3,
+            9,
+            3,
+            15,
+            0
+          ],
+          [
+            2,
+            3,
+            0,
+            7,
+            0
+          ],
+          [
+            32,
+            1245,
+            0,
+            36,
+            981
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 29,
+          "1": 1175,
+          "2": 0,
+          "3": 35,
+          "4": 886,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "1": 260,
+              "4": 208,
+              "0": 21,
+              "3": 1
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "1": 249,
+              "4": 209,
+              "0": 1
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "1": 666,
+              "4": 469,
+              "3": 34,
+              "0": 7
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.95107,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            49,
+            8582,
+            7,
+            87,
+            2572
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.759671,
+        "key_region_accuracy_macro_per_event": 0.658555,
+        "all_block_confusion_true_by_pred": [
+          [
+            1411,
+            140,
+            1,
+            15,
+            387
+          ],
+          [
+            49,
+            8582,
+            7,
+            87,
+            2572
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            80,
+            0,
+            1,
+            197
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 49,
+          "1": 8582,
+          "2": 7,
+          "3": 87,
+          "4": 2572,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 432,
+              "1": 370,
+              "0": 34
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "4": 435,
+              "1": 401
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "4": 1705,
+              "1": 7811,
+              "3": 87,
+              "2": 7,
+              "0": 15
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.95813,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "D0": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            1206,
+            55,
+            12,
+            100,
+            143
+          ],
+          [
+            81,
+            15823,
+            13,
+            145,
+            2663
+          ],
+          [
+            140,
+            140,
+            153,
+            534,
+            22
+          ],
+          [
+            81,
+            33,
+            3,
+            201,
+            18
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.806037,
+        "key_region_accuracy_macro_per_event": 0.751761,
+        "all_block_confusion_true_by_pred": [
+          [
+            3143,
+            237,
+            16,
+            170,
+            565
+          ],
+          [
+            109,
+            19960,
+            18,
+            197,
+            3568
+          ],
+          [
+            189,
+            182,
+            182,
+            677,
+            29
+          ],
+          [
+            110,
+            44,
+            4,
+            246,
+            23
+          ],
+          [
+            6,
+            260,
+            0,
+            3,
+            220
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1508,
+          "1": 16051,
+          "2": 181,
+          "3": 980,
+          "4": 2846,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.859941,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 140,
+            "1": 140,
+            "2": 153,
+            "3": 534,
+            "4": 22,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 906,
+            "1": 43,
+            "2": 12,
+            "3": 85,
+            "4": 83,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            613,
+            28,
+            0,
+            48,
+            89
+          ],
+          [
+            40,
+            6592,
+            3,
+            99,
+            1432
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            168,
+            90,
+            9,
+            439,
+            42
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.788692,
+        "key_region_accuracy_macro_per_event": 0.710587,
+        "all_block_confusion_true_by_pred": [
+          [
+            2245,
+            254,
+            7,
+            138,
+            506
+          ],
+          [
+            82,
+            13040,
+            5,
+            186,
+            2553
+          ],
+          [
+            25,
+            44,
+            19,
+            102,
+            7
+          ],
+          [
+            263,
+            161,
+            17,
+            730,
+            57
+          ],
+          [
+            5,
+            237,
+            0,
+            1,
+            189
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 821,
+          "1": 6710,
+          "2": 12,
+          "3": 586,
+          "4": 1563,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.852415,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            29,
+            1175,
+            0,
+            35,
+            886
+          ]
+        ],
+        "key_region_accuracy_micro": 0.416941,
+        "key_region_accuracy_macro_per_event": 0.420877,
+        "all_block_confusion_true_by_pred": [
+          [
+            587,
+            94,
+            0,
+            29,
+            133
+          ],
+          [
+            3,
+            546,
+            0,
+            3,
+            50
+          ],
+          [
+            3,
+            9,
+            3,
+            15,
+            0
+          ],
+          [
+            2,
+            3,
+            0,
+            7,
+            0
+          ],
+          [
+            32,
+            1245,
+            0,
+            36,
+            981
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 29,
+          "1": 1175,
+          "2": 0,
+          "3": 35,
+          "4": 886,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "1": 260,
+              "4": 208,
+              "0": 21,
+              "3": 1
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "1": 249,
+              "4": 209,
+              "0": 1
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "1": 666,
+              "4": 469,
+              "3": 34,
+              "0": 7
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.95107,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            49,
+            8582,
+            7,
+            87,
+            2572
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.759671,
+        "key_region_accuracy_macro_per_event": 0.658555,
+        "all_block_confusion_true_by_pred": [
+          [
+            1411,
+            140,
+            1,
+            15,
+            387
+          ],
+          [
+            49,
+            8582,
+            7,
+            87,
+            2572
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            80,
+            0,
+            1,
+            197
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 49,
+          "1": 8582,
+          "2": 7,
+          "3": 87,
+          "4": 2572,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 432,
+              "1": 370,
+              "0": 34
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "4": 435,
+              "1": 401
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "4": 1705,
+              "1": 7811,
+              "3": 87,
+              "2": 7,
+              "0": 15
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.95813,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "D1": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            1298,
+            40,
+            14,
+            66,
+            98
+          ],
+          [
+            219,
+            12126,
+            11,
+            86,
+            6283
+          ],
+          [
+            337,
+            111,
+            152,
+            346,
+            43
+          ],
+          [
+            138,
+            25,
+            2,
+            148,
+            23
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.636372,
+        "key_region_accuracy_macro_per_event": 0.62166,
+        "all_block_confusion_true_by_pred": [
+          [
+            3477,
+            138,
+            15,
+            111,
+            390
+          ],
+          [
+            293,
+            15214,
+            14,
+            119,
+            8212
+          ],
+          [
+            440,
+            148,
+            183,
+            429,
+            59
+          ],
+          [
+            185,
+            33,
+            2,
+            178,
+            29
+          ],
+          [
+            26,
+            178,
+            0,
+            1,
+            284
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1992,
+          "1": 12302,
+          "2": 179,
+          "3": 646,
+          "4": 6447,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.885066,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 337,
+            "1": 111,
+            "2": 152,
+            "3": 346,
+            "4": 43,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 982,
+            "1": 30,
+            "2": 14,
+            "3": 57,
+            "4": 46,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            651,
+            25,
+            0,
+            36,
+            66
+          ],
+          [
+            131,
+            5243,
+            1,
+            69,
+            2722
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            289,
+            75,
+            8,
+            335,
+            41
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.642695,
+        "key_region_accuracy_macro_per_event": 0.613474,
+        "all_block_confusion_true_by_pred": [
+          [
+            2567,
+            143,
+            2,
+            90,
+            348
+          ],
+          [
+            280,
+            10463,
+            2,
+            130,
+            4991
+          ],
+          [
+            52,
+            32,
+            27,
+            72,
+            14
+          ],
+          [
+            458,
+            123,
+            13,
+            565,
+            69
+          ],
+          [
+            30,
+            137,
+            0,
+            1,
+            264
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1071,
+          "1": 5343,
+          "2": 9,
+          "3": 440,
+          "4": 2829,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.873323,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            108,
+            938,
+            0,
+            30,
+            1049
+          ]
+        ],
+        "key_region_accuracy_micro": 0.493647,
+        "key_region_accuracy_macro_per_event": 0.467285,
+        "all_block_confusion_true_by_pred": [
+          [
+            692,
+            42,
+            1,
+            16,
+            92
+          ],
+          [
+            9,
+            456,
+            0,
+            2,
+            135
+          ],
+          [
+            7,
+            7,
+            6,
+            9,
+            1
+          ],
+          [
+            1,
+            3,
+            0,
+            7,
+            1
+          ],
+          [
+            126,
+            984,
+            0,
+            31,
+            1153
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 108,
+          "1": 938,
+          "2": 0,
+          "3": 30,
+          "4": 1049,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "1": 214,
+              "0": 74,
+              "4": 202
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "1": 219,
+              "4": 232,
+              "0": 8
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "1": 505,
+              "4": 615,
+              "0": 26,
+              "3": 30
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.930275,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+"BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            135,
+            6792,
+            5,
+            60,
+            4305
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.601222,
+        "key_region_accuracy_macro_per_event": 0.56768,
+        "all_block_confusion_true_by_pred": [
+          [
+            1617,
+            82,
+            0,
+            4,
+            251
+          ],
+          [
+            135,
+            6792,
+            5,
+            60,
+            4305
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            14,
+            33,
+            0,
+            1,
+            232
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 135,
+          "1": 6792,
+          "2": 5,
+          "3": 60,
+          "4": 4305,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 331,
+              "1": 423,
+              "0": 82
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "4": 354,
+              "1": 482
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "4": 3620,
+              "0": 53,
+              "1": 5887,
+              "3": 60,
+              "2": 5
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.9783,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "S_backchannel": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            110,
+            0,
+            1,
+            0,
+            1405
+          ],
+          [
+            62,
+            31,
+            0,
+            0,
+            18632
+          ],
+          [
+            48,
+            2,
+            0,
+            0,
+            939
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            326
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.006538,
+        "key_region_accuracy_macro_per_event": 0.00971,
+        "all_block_confusion_true_by_pred": [
+          [
+            1625,
+            0,
+            1,
+            0,
+            2505
+          ],
+          [
+            78,
+            31,
+            0,
+            0,
+            23743
+          ],
+          [
+            65,
+            2,
+            0,
+            0,
+            1192
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            414
+          ],
+          [
+            8,
+            0,
+            0,
+            0,
+            481
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 230,
+          "1": 33,
+          "2": 1,
+          "3": 0,
+          "4": 21302,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.988336,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 48,
+            "1": 2,
+            "2": 0,
+            "3": 0,
+            "4": 939,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 97,
+            "1": 0,
+            "2": 1,
+            "3": 0,
+            "4": 1031,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            38,
+            0,
+            0,
+            0,
+            740
+          ],
+          [
+            29,
+            37,
+            0,
+            0,
+            8100
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            28,
+            1,
+            1,
+            1,
+            717
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.007842,
+        "key_region_accuracy_macro_per_event": 0.009719,
+        "all_block_confusion_true_by_pred": [
+          [
+            1019,
+            0,
+            0,
+            0,
+            2131
+          ],
+          [
+            74,
+            84,
+            0,
+            0,
+            15708
+          ],
+          [
+            7,
+            0,
+            0,
+            0,
+            190
+          ],
+          [
+            38,
+            2,
+            1,
+            3,
+            1184
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            422
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 95,
+          "1": 38,
+          "2": 1,
+          "3": 1,
+          "4": 9557,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.989267,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            37,
+            0,
+            0,
+            0,
+            2088
+          ]
+        ],
+        "key_region_accuracy_micro": 0.982588,
+        "key_region_accuracy_macro_per_event": 0.978701,
+        "all_block_confusion_true_by_pred": [
+          [
+            530,
+            0,
+            0,
+            0,
+            313
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            599
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            30
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            11
+          ],
+          [
+            42,
+            0,
+            0,
+            0,
+            2252
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 37,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2088,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 455,
+              "0": 35
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "4": 459
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "4": 1174,
+              "0": 2
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.978593,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            39,
+            0,
+            0,
+            0,
+            11258
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.0,
+        "key_region_accuracy_macro_per_event": 0.0,
+        "all_block_confusion_true_by_pred": [
+          [
+            1399,
+            0,
+            0,
+            0,
+            555
+          ],
+          [
+            39,
+            0,
+            0,
+            0,
+            11258
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            278
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 39,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 11258,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "4": 797,
+              "0": 39
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "4": 836
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "4": 9625
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.996272,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    },
+    "S_barge_in": {
+      "C": {
+        "n": 989,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            1224,
+            134,
+            92,
+            66,
+            0
+          ],
+          [
+            131,
+            18483,
+            67,
+            44,
+            0
+          ],
+          [
+            55,
+            209,
+            624,
+            101,
+            0
+          ],
+          [
+            17,
+            94,
+            48,
+            177,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.950941,
+        "key_region_accuracy_macro_per_event": 0.944367,
+        "all_block_confusion_true_by_pred": [
+          [
+            3337,
+            531,
+            118,
+            145,
+            0
+          ],
+          [
+            177,
+            23528,
+            90,
+            57,
+            0
+          ],
+          [
+            74,
+            272,
+            785,
+            128,
+            0
+          ],
+          [
+            19,
+            116,
+            58,
+            234,
+            0
+          ],
+          [
+            33,
+            453,
+            2,
+            1,
+            0
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 1427,
+          "1": 18920,
+          "2": 831,
+          "3": 388,
+          "4": 0,
+          "n": 21566
+        },
+        "gold_distribution_key": {
+          "0": 1516,
+          "1": 18725,
+          "2": 989,
+          "3": 336,
+          "4": 0,
+          "n": 21566
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.87938,
+        "complete_anchor_pred": {
+          "distribution": {
+            "0": 55,
+            "1": 209,
+            "2": 624,
+            "3": 101,
+            "4": 0,
+            "n": 989
+          },
+          "n": 989
+        },
+        "complete_tail_pred": {
+          "distribution": {
+            "0": 918,
+            "1": 89,
+            "2": 85,
+            "3": 37,
+            "4": 0,
+            "n": 1129
+          },
+          "n": 1129
+        }
+      },
+      "I": {
+        "n": 748,
+        "key_region": "window",
+        "confusion_true_by_pred_key": [
+          [
+            601,
+            86,
+            10,
+            81,
+            0
+          ],
+          [
+            84,
+            8021,
+            13,
+            48,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            40,
+            215,
+            119,
+            374,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.928188,
+        "key_region_accuracy_macro_per_event": 0.904898,
+        "all_block_confusion_true_by_pred": [
+          [
+            2402,
+            514,
+            34,
+            200,
+            0
+          ],
+          [
+            183,
+            15565,
+            32,
+            86,
+            0
+          ],
+          [
+            11,
+            54,
+            109,
+            23,
+            0
+          ],
+          [
+            61,
+            355,
+            172,
+            640,
+            0
+          ],
+          [
+            44,
+            387,
+            0,
+            1,
+            0
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 725,
+          "1": 8322,
+          "2": 142,
+          "3": 503,
+          "4": 0,
+          "n": 9692
+        },
+        "gold_distribution_key": {
+          "0": 778,
+          "1": 8166,
+          "2": 0,
+          "3": 748,
+          "4": 0,
+          "n": 9692
+        },
+        "semantic_position_pred": null,
+        "adjacent_same_state_rate_key_region": 0.872317,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BC": {
+        "n": 490,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            107,
+            1993,
+            2,
+            23,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.0,
+        "key_region_accuracy_macro_per_event": 0.0,
+        "all_block_confusion_true_by_pred": [
+          [
+            670,
+            142,
+            8,
+            23,
+            0
+          ],
+          [
+            6,
+            595,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            17,
+            3,
+            0
+          ],
+          [
+            0,
+            5,
+            3,
+            4,
+            0
+          ],
+          [
+            125,
+            2142,
+            2,
+            25,
+            0
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 107,
+          "1": 1993,
+          "2": 2,
+          "3": 23,
+          "4": 0,
+          "n": 2125
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 2125,
+          "n": 2125
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "1": 398,
+              "0": 91,
+              "3": 1
+            },
+            "n": 490
+          },
+          "second": {
+            "distribution": {
+              "1": 451,
+              "0": 8
+            },
+            "n": 459
+          },
+          "later": {
+            "distribution": {
+              "1": 1144,
+              "3": 22,
+              "0": 8,
+              "2": 2
+            },
+            "n": 1176
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.935168,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      },
+      "BI": {
+        "n": 836,
+        "key_region": "semantic",
+        "confusion_true_by_pred_key": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            97,
+            11125,
+            44,
+            31,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "key_region_accuracy_micro": 0.984775,
+        "key_region_accuracy_macro_per_event": 0.980334,
+        "all_block_confusion_true_by_pred": [
+          [
+            1577,
+            326,
+            5,
+            46,
+            0
+          ],
+          [
+            97,
+            11125,
+            44,
+            31,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            259,
+            0,
+            1,
+            0
+          ]
+        ],
+        "pred_distribution_key": {
+          "0": 97,
+          "1": 11125,
+          "2": 44,
+          "3": 31,
+          "4": 0,
+          "n": 11297
+        },
+        "gold_distribution_key": {
+          "0": 0,
+          "1": 11297,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "n": 11297
+        },
+        "semantic_position_pred": {
+          "first": {
+            "distribution": {
+              "1": 744,
+              "0": 92
+            },
+            "n": 836
+          },
+          "second": {
+            "distribution": {
+              "1": 835,
+              "0": 1
+            },
+            "n": 836
+          },
+          "later": {
+            "distribution": {
+              "1": 9546,
+              "3": 31,
+              "2": 44,
+              "0": 4
+            },
+            "n": 9625
+          }
+        },
+        "adjacent_same_state_rate_key_region": 0.982506,
+        "complete_anchor_pred": null,
+        "complete_tail_pred": null
+      }
+    }
+  },
+  "causes": {
+    "B0_good->J1_bad_BC": {
+      "n": 44,
+      "categories": {
+        "nonidle_in_BC_semantic": 44,
+        "first_or_majority_class_nonidle": 44
+      }
+    },
+    "B0_good->J1_bad_BI": {
+      "n": 609,
+      "categories": {
+        "no_nonidle_pred_majority_backchannel": 609,
+        "contains_backchannel_prediction": 609,
+        "contains_idle_prediction": 126
+      }
+    },
+    "B0_good->C1_bad_BC": {
+      "n": 64,
+      "categories": {
+        "nonidle_in_BC_semantic": 64,
+        "first_or_majority_class_nonidle": 62,
+        "first_or_majority_class_backchannel": 1,
+        "first_or_majority_class_idle": 1
+      }
+    },
+    "B0_good->C1_bad_BI": {
+      "n": 156,
+      "categories": {
+        "no_nonidle_pred_majority_backchannel": 156,
+        "contains_backchannel_prediction": 156,
+        "contains_idle_prediction": 6
+      }
+    },
+    "B0_good->D1_bad_BC": {
+      "n": 35,
+      "categories": {
+        "nonidle_in_BC_semantic": 35,
+        "first_or_majority_class_nonidle": 34,
+        "first_or_majority_class_idle": 1
+      }
+    },
+    "B0_good->D1_bad_BI": {
+      "n": 320,
+      "categories": {
+        "no_nonidle_pred_majority_backchannel": 320,
+        "contains_backchannel_prediction": 320,
+        "contains_idle_prediction": 55
+      }
+    }
+  },
+  "missing_models": []
+}

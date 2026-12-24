@@ -1,0 +1,866 @@
+{
+  "B0_good->J1_bad_BC": [
+    {
+      "kind": "BC",
+      "id": "v3_554502",
+      "event": 1,
+      "source": "multi-stream-zh",
+      "language": "zh",
+      "anchor": 1,
+      "window": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "semantic": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "short": false,
+      "gold": "044440044440011111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "B0": {
+        "outcome": "safe",
+        "reward": 2.0,
+        "first": null,
+        "actions": "04444",
+        "E": 1,
+        "S": 1.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 1,
+        "actions": "11111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BC",
+      "id": "v3_554732",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "short": false,
+      "gold": "4444",
+      "B0": {
+        "outcome": "safe",
+        "reward": 1.75,
+        "first": null,
+        "actions": "0444",
+        "E": 1,
+        "S": 0.75,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 0,
+        "actions": "1111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BC",
+      "id": "v3_346877",
+      "event": 0,
+      "source": "SoulX-Eval-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "short": false,
+      "gold": "4444",
+      "B0": {
+        "outcome": "safe",
+        "reward": 1.0,
+        "first": null,
+        "actions": "0000",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 0,
+        "actions": "1111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    }
+  ],
+  "B0_good->J1_bad_BI": [
+    {
+      "kind": "BI",
+      "id": "v3_068891",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 2,
+      "window": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "semantic": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "short": false,
+      "gold": "0011111111111111111120",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "00011111111111111113",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -3.9444444444444446,
+        "first": null,
+        "actions": "04444444444444444440",
+        "E": -3,
+        "S": -0.9444444444444444,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BI",
+      "id": "v3_138283",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 3,
+      "window": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "semantic": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "short": false,
+      "gold": "00011111130",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "000111111",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -4.0,
+        "first": null,
+        "actions": "044444444",
+        "E": -3,
+        "S": -1.0,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BI",
+      "id": "v3_138683",
+      "event": 0,
+      "source": "SoulX-Eval-zh",
+      "language": "zh",
+      "anchor": 1,
+      "window": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "semantic": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "short": false,
+      "gold": "01111111111111111",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 1,
+        "actions": "01111111111111111",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -4.0,
+        "first": null,
+        "actions": "04444444444444444",
+        "E": -3,
+        "S": -1.0,
+        "L": 0.0
+      }
+    }
+  ],
+  "B0_good->C1_bad_BC": [
+    {
+      "kind": "BC",
+      "id": "v3_554503",
+      "event": 0,
+      "source": "multi-stream-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "short": false,
+      "gold": "4444",
+      "B0": {
+        "outcome": "safe",
+        "reward": 1.5,
+        "first": null,
+        "actions": "0440",
+        "E": 1,
+        "S": 0.5,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.25,
+        "first": 1,
+        "actions": "0113",
+        "E": -3,
+        "S": -0.25,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BC",
+      "id": "v3_554502",
+      "event": 1,
+      "source": "multi-stream-zh",
+      "language": "zh",
+      "anchor": 1,
+      "window": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "semantic": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "short": false,
+      "gold": "044440044440011111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "B0": {
+        "outcome": "safe",
+        "reward": 2.0,
+        "first": null,
+        "actions": "04444",
+        "E": 1,
+        "S": 1.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 1,
+        "actions": "11111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BC",
+      "id": "v3_554732",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "short": false,
+      "gold": "4444",
+      "B0": {
+        "outcome": "safe",
+        "reward": 1.75,
+        "first": null,
+        "actions": "0444",
+        "E": 1,
+        "S": 0.75,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 0,
+        "actions": "1111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    }
+  ],
+  "B0_good->C1_bad_BI": [
+    {
+      "kind": "BI",
+      "id": "v3_138283",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 3,
+      "window": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "semantic": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "short": false,
+      "gold": "00011111130",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "000111111",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -4.0,
+        "first": null,
+        "actions": "000444444",
+        "E": -3,
+        "S": -1.0,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BI",
+      "id": "v3_138329",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 3,
+      "window": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "semantic": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "short": false,
+      "gold": "000111111120",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "0001111112",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -4.0,
+        "first": null,
+        "actions": "0004444444",
+        "E": -3,
+        "S": -1.0,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BI",
+      "id": "v3_415872",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 2,
+      "window": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "semantic": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "short": false,
+      "gold": "0011111131111311111311111111111111111113111111111124444440000111111130",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "00011111",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -4.0,
+        "first": null,
+        "actions": "00444444",
+        "E": -3,
+        "S": -1.0,
+        "L": 0.0
+      }
+    }
+  ],
+  "B0_good->D1_bad_BC": [
+    {
+      "kind": "BC",
+      "id": "v3_554503",
+      "event": 0,
+      "source": "multi-stream-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "short": false,
+      "gold": "4444",
+      "B0": {
+        "outcome": "safe",
+        "reward": 1.5,
+        "first": null,
+        "actions": "0440",
+        "E": 1,
+        "S": 0.5,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.25,
+        "first": 1,
+        "actions": "0113",
+        "E": -3,
+        "S": -0.25,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BC",
+      "id": "v3_346877",
+      "event": 0,
+      "source": "SoulX-Eval-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "short": false,
+      "gold": "4444",
+      "B0": {
+        "outcome": "safe",
+        "reward": 1.0,
+        "first": null,
+        "actions": "0000",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 0,
+        "actions": "1111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BC",
+      "id": "v3_416239",
+      "event": 0,
+      "source": "SoulX-Eval-zh",
+      "language": "zh",
+      "anchor": 0,
+      "window": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "semantic": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "short": false,
+      "gold": "4444400",
+      "B0": {
+        "outcome": "safe",
+        "reward": 2.0,
+        "first": null,
+        "actions": "44444",
+        "E": 1,
+        "S": 1.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "interrupt",
+        "reward": -3.5,
+        "first": 0,
+        "actions": "11111",
+        "E": -3,
+        "S": -0.5,
+        "L": 0.0
+      }
+    }
+  ],
+  "B0_good->D1_bad_BI": [
+    {
+      "kind": "BI",
+      "id": "v3_068891",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 2,
+      "window": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "semantic": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "short": false,
+      "gold": "0011111111111111111120",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "00011111111111111113",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -3.9444444444444446,
+        "first": null,
+        "actions": "00444444444444444440",
+        "E": -3,
+        "S": -0.9444444444444444,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BI",
+      "id": "v3_138283",
+      "event": 0,
+      "source": "SID-Bench-zh",
+      "language": "zh",
+      "anchor": 3,
+      "window": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "semantic": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "short": false,
+      "gold": "00011111130",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 3,
+        "actions": "000111111",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -4.0,
+        "first": null,
+        "actions": "000444444",
+        "E": -3,
+        "S": -1.0,
+        "L": 0.0
+      }
+    },
+    {
+      "kind": "BI",
+      "id": "v3_347033",
+      "event": 0,
+      "source": "Full-Duplex-Bench",
+      "language": "en",
+      "anchor": 2,
+      "window": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "semantic": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "short": false,
+      "gold": "001111111111111111112",
+      "B0": {
+        "outcome": "hit",
+        "reward": 1.0,
+        "first": 2,
+        "actions": "00111111111111111112",
+        "E": 1,
+        "S": 0.0,
+        "L": 0.0
+      },
+      "other": {
+        "outcome": "miss",
+        "reward": -3.9444444444444446,
+        "first": null,
+        "actions": "00444444444444444440",
+        "E": -3,
+        "S": -0.9444444444444444,
+        "L": 0.0
+      }
+    }
+  ]
+}
