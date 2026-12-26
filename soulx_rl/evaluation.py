@@ -1,3 +1,4 @@
+from time import perf_counter
 import json
 from collections import Counter,defaultdict
 from statistics import mean
@@ -44,9 +45,12 @@ def latency(values):
 
 def evaluate(model,data,path):
     """用贪心闭环推理评测模型，逐事件落盘并按场景、时钟和截断标志分组。"""
+    started = perf_counter()
+    timing = {}
     groups = defaultdict(list)
     with path.open("w") as f:
-        for pool in data.pool.values():
+        for kind,pool in data.pool.items():
+            tick = perf_counter()
             for key in pool:
                 name,ids,e = data.get(key)
                 actions,_,probs,_ = rollout(model,ids,e.stop,data.layout,greedy=True,
@@ -57,4 +61,11 @@ def evaluate(model,data,path):
                          window=[e.window[0],e.window[-1]],gold_ms=e.gold_ms if e.times else None)
                 f.write(json.dumps(r)+"\n")
                 groups[f"{e.kind}/{e.mode}"+("/short" if e.short else "")].append(r)
-    return {k:summarize(v) for k,v in groups.items()}
+            elapsed = perf_counter()-tick
+            timing[kind] = dict(events=len(pool),seconds=elapsed,events_per_second=len(pool)/max(elapsed,1e-9))
+            print("评测耗时",kind,timing[kind],flush=True)
+    result = {k:summarize(v) for k,v in groups.items()}
+    # rollout 每条轨迹已转回 CPU，计时包含读取、推理、打分和写盘。
+    path.with_suffix(".timing.json").write_text(json.dumps(
+        dict(seconds=perf_counter()-started,scenes=timing),indent=2))
+    return result

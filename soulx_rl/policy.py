@@ -1,10 +1,11 @@
 """策略是模型听到当前语音后对五种动作的概率分布，负责采样和回放。"""
 import torch
 from .reward import score
+from .action_projection import binary_logp
 
 
 @torch.no_grad()
-def rollout(model, ids, stop, layout, greedy=False, temperature=1., return_stats=False, stats_window=None):
+def rollout(model, ids, stop, layout, greedy=False, temperature=1., return_stats=False, stats_window=None, project=False):
     """逐块输入音频并回灌模型选择的状态，返回动作与旧对数概率。评测改取概率最大类。"""
     model.eval()
     device = next(model.parameters()).device
@@ -32,7 +33,7 @@ def rollout(model, ids, stop, layout, greedy=False, temperature=1., return_stats
             step_count += 1
         action = logp.argmax().reshape(1) if greedy else torch.multinomial(logp.exp(),1)
         actions.append(action)
-        old.append(logp.gather(0,action))
+        old.append(binary_logp(logp,action) if project else logp.gather(0,action))
         history = states[action]
     if return_stats:
         denom = max(1, step_count)
@@ -52,19 +53,23 @@ def replay(model, ids, actions, layout, temperature=1.):
     return (logits.float()/temperature).log_softmax(-1)
 
 
-def collect(model, ids, event, layout, weights, size=4, temperature=1., diagnose=False):
+def collect(model, ids, event, layout, weights, size=4, temperature=1., diagnose=False, project=False):
     """对同一事件独立采样多次，先评分再算组内优势，返回轨迹组与是否有可用梯度信号。"""
     group = []
     for _ in range(size):
         if diagnose:
-            actions,old,probs,entropy = rollout(model,ids,event.stop,layout,temperature=temperature,return_stats=True)
+            actions,old,probs,entropy = rollout(model,ids,event.stop,layout,temperature=temperature,return_stats=True,project=project)
         else:
-            actions,old = rollout(model,ids,event.stop,layout,temperature=temperature)
+            actions,old = rollout(model,ids,event.stop,layout,temperature=temperature,project=project)
         result = score(event,actions,*weights)
-        trajectory = dict(ids=ids, actions=actions, old=old, result=result)
+        trajectory = dict(project=project,ids=ids, actions=actions, old=old, result=result)
         if diagnose:
             trajectory.update(probs=probs, entropy=entropy)
         group.append(trajectory)
+    # 只有窗口似然走单条历史，离散分数仅作诊断，不计算组内优势。
+    if size == 1:
+        group[0]["adv"] = 0.
+        return group, True
     rewards = torch.tensor([t["result"]["reward"] for t in group],dtype=torch.float32)
     # 仅在同一事件内部比较。全组同分时跳过，防止凭空制造梯度。
     std = rewards.std(unbiased=False)

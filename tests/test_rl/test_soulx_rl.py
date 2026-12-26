@@ -215,3 +215,45 @@ def test_temperature_consistency():
     actions, old = rollout(model,ids,5,LAYOUT,temperature=.65)
     logs = replay(model,ids,actions,LAYOUT,temperature=.65)
     torch.testing.assert_close(old,logs[range(5),actions],atol=1e-5,rtol=1e-5)
+
+
+def test_paired_training(tmp_path):
+    """微型模型实跑四个入口，验证采样一致性、计时、梯度以及 checkpoint 重载。"""
+    from soulx_rl.pilot import PAIRED
+    torch.set_num_threads(1)
+    torch.manual_seed(42)
+    tiny().save_pretrained(tmp_path)
+    for split in ("train","val"):
+        with (tmp_path/split).open("w") as stream:
+            for i in range(20 if split=="train" else 1):
+                for k,y in [("complete",[1,2]),("incomplete",[1,3,0,1]),
+                            ("backchannel",[4,4]),("barge-in",[1,1])]:
+                    uid = f"{split}-{k}-{i}"
+                    content = "".join(HEADER)+"".join("<|audio_0|><|audio_1|>"+STATE_TOKENS[b] for b in y)
+                    stream.write(json.dumps(dict(id=uid,audio_sha256=uid,sequence=content,
+                                                 screening=dict(state=k)))+"\n")
+    orders = []
+    for exp in PAIRED:
+        root = tmp_path/exp
+        with patch("sys.argv",["train","--model",str(tmp_path),"--data",str(tmp_path/"train"),
+                   "--val",str(tmp_path/"val"),"--out",str(root),"--pilot",exp,"--rounds","2",
+                   "--ce-batch","8","--rl-interval","1","--cpu","--trace"]):
+            run(arguments())
+        rows = [json.loads(line) for line in (root/"metrics.jsonl").read_text().splitlines()]
+        orders.append([(r["ce_ids"],r["rl_ids"]) for r in rows])
+        assert rows[-1]["eval_seconds"] > 0 and rows[-1]["updates"] == 2
+        assert all(r["BC/groups"] == r["BI/groups"] == 2 for r in rows)
+        assert any(r["head_weighted_rl_norm"] > 0 for r in rows)
+        assert len((root/"trace-0.jsonl").read_text().splitlines()) == (8 if exp=="R-WL" else 32)
+        assert torch.isfinite(Model.from_pretrained(root/"final").state_head.weight).all()
+    assert all(order == orders[0] for order in orders)
+
+
+def test_projection_replay():
+    """非 N 的旧概率和回放概率都必须合并四类，验证单次更新前比值为 1。"""
+    from soulx_rl.action_projection import binary_logp
+    model = tiny()
+    ids = [1,2]+[8,9,4]*8
+    actions, old = rollout(model,ids,8,LAYOUT,temperature=.8,project=True)
+    logs = replay(model,ids,actions,LAYOUT,temperature=.8)
+    torch.testing.assert_close(old,binary_logp(logs,torch.tensor(actions)),atol=1e-5,rtol=1e-5)

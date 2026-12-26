@@ -2,6 +2,7 @@
 import torch
 import torch.nn.functional as F
 from .policy import replay
+from .action_projection import binary_logp
 
 
 def supervised_loss(model, ids, labels, layout):
@@ -15,7 +16,7 @@ def grpo_loss(model, trajectory, layout, beta=.02, epsilon=.2, temperature=1.):
     t = trajectory
     logs = replay(model,t["ids"],t["actions"],layout,temperature)
     idx = torch.tensor(t["actions"],device=logs.device)
-    chosen = logs.gather(-1,idx[:,None]).squeeze(-1)
+    chosen = binary_logp(logs,idx) if t.get("project") else logs.gather(-1,idx[:,None]).squeeze(-1)
     # 旧概率固定两次更新，当前概率保留梯度。取概率只使用 0～4。
     ratio = (chosen-t["old"].to(logs.device)).exp()
     unclipped = ratio*t["adv"]

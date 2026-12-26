@@ -6,6 +6,8 @@ import random
 
 SCENES = ("complete", "incomplete", "backchannel", "barge-in")
 RL = {f"R{i}-V{v}": .01 for i in (1, 2) for v in (1, 2)}
+PAIRED = ("R-PAIR", "R-FIRST", "R-PROJ", "R-WL")
+RL.update({name: .01 for name in PAIRED})
 EXPERIMENTS = ("S0", "S1", *RL)
 
 
@@ -84,6 +86,16 @@ def build(data, val, args):
     random.Random(f"{seed}:ce").shuffle(offsets)
     if len(set(offsets)) != size:
         raise ValueError("CE sampling conflict")
+    if args.pilot in PAIRED:
+        # 从已经去重的插话池中排除本轮全部 CE，同一剪辑只取第一个事件。
+        bi = {k//1024:k for k in reversed(data.pool["BI"])}
+        used = set(offsets)
+        candidates = [bi[o] for o in pools["barge-in"] if o in bi and o not in used]
+        random.Random(f"{seed}:bi").shuffle(candidates)
+        if len(candidates) < need//2:
+            raise ValueError("独立 BI 事件不足，检查 manifest 与过滤条件")
+        events = [key for i in range(0, need//2, 2)
+                  for key in events[i:i+2] + candidates[i:i+2]]
     info = dict(available=counts, excluded=removed, ce_counts=q, reserved=len(reserve),
                 rl_events=need, index_digest=digest.hexdigest(),
                 order_digest=hashlib.sha256(json.dumps([offsets,events[:need]]).encode()).hexdigest())

@@ -13,6 +13,8 @@ from accelerate.utils import set_seed
 from transformers import AutoConfig
 from soulx_swift.model import SoulXQwen3ForStatePrediction as Model
 from . import pilot
+from .first_trigger import credit_positions
+from .window_likelihood import window_loss
 from .events import KINDS
 from .data import Dataset
 from .evaluation import evaluate
@@ -67,7 +69,12 @@ def arguments():
     p.add_argument("--rl-interval", type=int, default=4)
     p.add_argument("--ce-batch",type=int,default=128)
     p.add_argument("--ce-micro",type=int,default=8)
+    p.add_argument("--event-weight",type=float,default=None)
     args = p.parse_args()
+    if args.event_weight is None:
+        del args.event_weight
+    elif args.pilot not in pilot.PAIRED or not 0 < args.event_weight <= 1:
+        p.error("event-weight 只用于新一轮配对实验，范围 (0,1]")
     if args.pilot:
         if not args.val or args.rl_interval < 1 or args.ce_lambda or args.experiment != "J1":
             p.error("pilot 需要 val、正间隔、默认 J1 入口且关闭第二 CE 池")
@@ -76,6 +83,8 @@ def arguments():
         if args.rounds is None:
             args.rounds = 40
         args.scene_counts = "0,0,4,0"
+        if args.pilot in pilot.PAIRED:
+            args.scene_counts = "0,0,2,2"
         args.update_epochs, args.sft_alpha, args.kl_beta = 1, 1., 0.
         args.semantic_weight = .5 if args.pilot.endswith("-V2") else 0.
         args.time_weight = 0.
@@ -139,6 +148,9 @@ def run(args):
     exp = args.experiment
     small = args.pilot
     scale = pilot.RL.get(small, 0.) if small else 1.
+    scale = getattr(args,"event_weight",scale)
+    wl = small == "R-WL"
+    group_size = 1 if wl else args.group_size
     counts = args.scene_counts
     weights = (args.semantic_weight,args.time_weight)
     if small:
@@ -147,7 +159,7 @@ def run(args):
     lam = args.ce_lambda
     # 事件组不可跨卡拆分。向上取整，为每张卡安排相同次数的反向传播。
     world = int(os.environ.get("WORLD_SIZE",1))
-    slots = args.group_size*math.ceil(sum(counts)/world)
+    slots = group_size*math.ceil(sum(counts)/world)
     steps = slots+int(alpha>0)
     if small:
         steps = 1  # 单卡手动累积，逐条反传立即释放计算图
@@ -171,7 +183,7 @@ def run(args):
     layout = config.soulx_layout
     if len(set(layout["state_token_ids"])) != 5 or len(layout["header_token_ids"]) != 2:
         raise ValueError("检查点缺少完整的五态或两个任务头 Token")
-    acc.print("GRPO", dict(counts=counts, group_size=args.group_size, epochs=args.update_epochs,
+    acc.print(small or "GRPO", dict(counts=counts, group_size=group_size, epochs=args.update_epochs,
                           accumulation=steps, semantic=weights[0], temporal=weights[1], ce=alpha,
                           ce_lambda=lam, ce_data2=args.ce_data2))
     data = Dataset(args.data,args.manifest,layout,args.max_length)
@@ -234,6 +246,8 @@ def run(args):
     contract.update(accumulation=steps,zero_stage=2 if ds else 0)
     if small:
         contract["rl_weight"] = scale
+        if small in pilot.PAIRED:
+            contract.update(effective_group_size=group_size, objective=small)
         contract.update(plan)
     else:
         contract.pop("pilot")
@@ -262,18 +276,24 @@ def run(args):
         for key in keys[acc.process_index::world]:
             name,ids,event = data.get(key)
             rl_ids.append(name)
-            group,active = collect(raw,ids,event,layout,weights,args.group_size,args.temperature,diagnose=True)
+            group,active = collect(raw,ids,event,layout,weights,group_size,args.temperature,
+                                   diagnose=True,project=small == "R-PROJ")
+            for t in group:
+                if wl:
+                    t["window_event"] = event
+                elif small in ("R-FIRST", "R-PROJ"):
+                    t["result"]["positions"] = credit_positions(event,t["result"])
             stats[event.kind+"/groups"] += 1
             stats[event.kind+"/active"] += int(active)
             for t in group:
                 for field in ("E","S","L","reward"):
-                    stats[event.kind+"/"+field] += t["result"][field]/args.group_size
-                stats[event.kind+"/reward_sq"] += t["result"]["reward"]**2/args.group_size
-                stats[event.kind+"/adv"] += t["adv"]/args.group_size
-                stats[event.kind+"/adv_sq"] += t["adv"]**2/args.group_size
-                stats[event.kind+"/entropy"] += float(t["entropy"])/args.group_size
+                    stats[event.kind+"/"+field] += t["result"][field]/group_size
+                stats[event.kind+"/reward_sq"] += t["result"]["reward"]**2/group_size
+                stats[event.kind+"/adv"] += t["adv"]/group_size
+                stats[event.kind+"/adv_sq"] += t["adv"]**2/group_size
+                stats[event.kind+"/entropy"] += float(t["entropy"])/group_size
                 for i,state in enumerate(STATE_NAMES):
-                    stats[event.kind+"/prob_"+state] += float(t["probs"][i])/args.group_size
+                    stats[event.kind+"/prob_"+state] += float(t["probs"][i])/group_size
                 if args.trace:
                     with (root/f"trace-{acc.process_index}.jsonl").open("a") as f:
                         f.write(json.dumps(dict(id=name,event=key%1024,round=rnd,actions=t["actions"],
@@ -308,12 +328,19 @@ def run(args):
                     # 累积前后做差得到加权 RL 在五态头上的实际梯度，不额外反传。
                     head = raw.state_head.weight
                     ce_grad = head.grad.detach().float().clone()
+                    # 同分组按零贡献计入分母，避免只剩一个活动组时意外放大更新。
+                    denominator = len(keys)*group_size if small in pilot.PAIRED else total
                     for t in batch:
-                        term,policy,_ = grpo_loss(model,t,layout,0.,args.clip_epsilon,args.temperature)
+                        if wl:
+                            logs = replay(model,t["ids"],t["actions"],layout,args.temperature)
+                            term = window_loss(logs,t["window_event"])
+                            policy = term.detach()
+                        else:
+                            term,policy,_ = grpo_loss(model,t,layout,0.,args.clip_epsilon,args.temperature)
                         if not torch.isfinite(term):
                             raise FloatingPointError("pilot RL")
-                        stats["policy"] += policy.item()/total
-                        acc.backward(term*(scale/total))
+                        stats["policy"] += policy.item()/denominator
+                        acc.backward(term*(scale/denominator))
                     rl_grad = head.grad.detach().float()-ce_grad
                     cg,rg = float(ce_grad.norm()),float(rl_grad.norm())
                     cosine = float((rl_grad*ce_grad).sum())/(cg*rg) if cg and rg else None
@@ -380,7 +407,7 @@ def run(args):
         for state in STATE_NAMES:
             record["prob_"+state] = sum(record[k+"/prob_"+state]*record[k+"/groups"] for k in KINDS)/total_groups
         record["state_entropy"] = -sum(p*math.log(p) for p in (record["prob_"+s] for s in STATE_NAMES) if p > 0)
-        record.update(round=rnd,updates=updates,valid_groups=total//args.group_size,
+        record.update(round=rnd,updates=updates,valid_groups=total//group_size,
                       total_loss=scale*record["policy"]+args.kl_beta*record["kl"]+alpha*record["ce"],
                       lr=opt.param_groups[0]["lr"])
         if small:
@@ -392,6 +419,7 @@ def run(args):
         if acc.is_main_process:
             if val and (rnd%args.eval_every==0 or rnd==args.rounds):
                 record["dev"] = evaluate(raw,val,root/f"dev-{rnd}.jsonl")
+                record["eval_seconds"] = json.loads((root/f"dev-{rnd}.timing.json").read_text())["seconds"]
                 if small and rnd < args.rounds:
                     export_model(raw,acc.get_state_dict(model),args.model,root/f"candidate-{rnd}")
             with (root/"metrics.jsonl").open("a") as f:

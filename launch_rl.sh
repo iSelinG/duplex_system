@@ -26,7 +26,7 @@ EXP="${EXP:-J1}"
 # PILOT 留空时完全沿用原实验。一个进程独占一张卡。
 PILOT="${PILOT:-}"
 if [[ -n "$PILOT" ]]; then
-  case "$PILOT" in S0|S1|R1-V1|R2-V1|R1-V2|R2-V2) ;; *) echo "未知 PILOT"; exit 2;; esac
+  case "$PILOT" in S0|S1|R1-V1|R2-V1|R1-V2|R2-V2|R-PAIR|R-FIRST|R-PROJ|R-WL) ;; *) echo "未知 PILOT"; exit 2;; esac
   [[ "$EXP" == J1 && "$DEEPSPEED" == none && "$NPROC_PER_NODE" == 1 && "$NNODES" == 1 ]] || {
     echo "PILOT 请保留默认 EXP，单卡且关闭 ZeRO"; exit 2; }
   ROUNDS="${ROUNDS:-40}"
@@ -34,6 +34,7 @@ if [[ -n "$PILOT" ]]; then
   SAVE_STEPS="${SAVE_STEPS:-10}"
   EVAL_STEPS="${EVAL_STEPS:-10}"
   SCENE_COUNTS=0,0,4,0
+  if [[ "$PILOT" == R-* ]]; then SCENE_COUNTS=0,0,2,2; fi
   UPDATE_EPOCHS=1
   KL_BETA=0
   SFT_ALPHA=1
@@ -45,6 +46,8 @@ OUTPUT_DIR="${OUTPUT_DIR:-${OUT:-outputs/rl/${PILOT:-$EXP}}}"
 MANIFEST="${MANIFEST:-}"
 VAL_MANIFEST="${VAL_MANIFEST:-$MANIFEST}"
 options=()
+# 配对实验可以单独调节事件损失，默认 0.01。
+if [[ -n "${EVENT_WEIGHT:-}" ]]; then options+=(--event-weight "$EVENT_WEIGHT"); fi
 if [[ -n "$PILOT" ]]; then options+=(--pilot "$PILOT" --ce-batch "${CE_BATCH:-128}" --ce-micro "${CE_MICRO:-8}" --rl-interval "${RL_INTERVAL:-4}"); fi
 if [[ "$EXP" == B0 ]]; then
   TRAIN_DATA="$VAL_DATA"

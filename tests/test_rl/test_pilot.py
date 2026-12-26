@@ -11,7 +11,7 @@ from soulx_rl.reward import score
 
 class PilotTest(unittest.TestCase):
     def test_matrix(self):
-        """使用真实偏移模拟六组，验证配额、排重、配对及无放回。"""
+        """使用真实偏移模拟全部实验组，验证配额、排重、配对及无放回。"""
         import sqlite3
         from soulx_rl.pilot import SCENES, EXPERIMENTS
         db = sqlite3.connect(":memory:")
@@ -20,14 +20,16 @@ class PilotTest(unittest.TestCase):
             def data(name, pairs):
                 """建立不含声学特征的模拟索引。"""
                 path = Path(folder)/name
-                offsets,bc = [],[]
+                offsets,bc,bi = [],[],[]
                 with path.open("wb") as f:
                     for i,(h,k) in enumerate(pairs):
                         offsets.append(f.tell())
+                        if k=="barge-in":
+                            bi.append(f.tell()*1024)
                         if k=="backchannel":
                             bc.append(f.tell()*1024)
                         f.write((json.dumps(dict(id=str(i),audio_sha256=str(h),screening=dict(state=k)))+"\n").encode())
-                return SimpleNamespace(path=path,rows=offsets,pool={"BC":bc},db=db)
+                return SimpleNamespace(path=path,rows=offsets,pool={"BC":bc,"BI":bi},db=db)
             train = data("train",[(i,SCENES[i%10 if i%10<4 else 0]) for i in range(20000)]+[(0,"complete")])
             val = data("val",[(1,"incomplete")])
             plans = {}
@@ -45,6 +47,15 @@ class PilotTest(unittest.TestCase):
                     self.assertEqual(len(keys),4 if step%4==0 and exp.startswith("R") else 0)
                     used.extend(keys)
                 plans[exp] = (ce,used)
+            from soulx_rl.pilot import PAIRED
+            for name in PAIRED:
+                ce,used = plans[name]
+                self.assertEqual(ce,plans["S0"][0])
+                self.assertEqual(used,plans["R-PAIR"][1])
+                self.assertEqual(len(set(used)),40)
+                self.assertFalse(set(ce).intersection(k//1024 for k in used))
+                for k in ("BI","BC"):
+                    self.assertEqual(len(set(used).intersection(train.pool[k])),20)
             self.assertEqual(len(set(plans["R1-V1"][1])),40)
             for v in ("V1","V2"):
                 self.assertEqual(plans["S0"][0],plans["R1-"+v][0])
