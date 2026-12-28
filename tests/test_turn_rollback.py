@@ -7,7 +7,137 @@ from test_swift_woasr import tiny_config
 
 from soulx_swift.eval_easyturn import native_decoder, run
 from soulx_swift.model import NativeBlockDecoder, SoulXQwen3ForStatePrediction
-from soulx_swift.turns import COMPLETE, INCOMPLETE, NONIDLE, StateStream
+from soulx_swift.turns import (
+    BACKCHANNEL,
+    COMPLETE,
+    IDLE,
+    INCOMPLETE,
+    NONIDLE,
+    StateStream,
+)
+
+
+@torch.no_grad()
+def test_argmax_hold_only_changes_confirmed_events(tmp_path, monkeypatch):
+    from soulx_swift.eval_easyturn import main
+
+    model_dir = tmp_path / "model"
+    SoulXQwen3ForStatePrediction(tiny_config()).save_pretrained(model_dir)
+    # Include both C/I directly followed by speech, plus a nonidle -> idle.
+    expected = [
+        NONIDLE,
+        IDLE,
+        COMPLETE,
+        NONIDLE,
+        INCOMPLETE,
+        NONIDLE,
+        COMPLETE,
+        BACKCHANNEL,
+        IDLE,
+    ]
+    original_forward = SoulXQwen3ForStatePrediction.forward
+    inputs = []
+
+    def scripted_forward(self, input_ids, **kwargs):
+        inputs.append(input_ids.tolist()[0])
+        result = original_forward(self, input_ids=input_ids, **kwargs)
+        state = expected[(len(inputs) - 1) % len(expected)]
+        result.logits[:, -1] = 0
+        result.logits[:, -1, state] = 1
+        return result
+
+    monkeypatch.setattr(SoulXQwen3ForStatePrediction, "forward", scripted_forward)
+    data = tmp_path / "in.jsonl"
+    row = {
+        "audio_codes": [[1, 2]] * len(expected),
+        "observed_until_ms": 1440,
+        "speech_resumed_ms": [550],
+        "speech_end_ms": 480,
+    }
+    data.write_text(
+        "\n".join(
+            json.dumps(dict(row, id=s, label=s)) for s in ("complete", "incomplete")
+        )
+    )
+    out = tmp_path / "out"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "eval_easyturn",
+            "--model",
+            str(model_dir),
+            "--data",
+            str(data),
+            "--output",
+            str(out),
+            "--device",
+            "cpu",
+            "--finalize-mode",
+            "argmax",
+            "--hold-ms",
+            "0",
+            "240",
+            "--trace-blocks",
+            "--draws",
+            "8",
+        ],
+    )
+    main()
+    summary = json.loads((out / "summary.json").read_text())
+    assert (
+        summary["finalize_mode"],
+        summary["hold_scope"],
+        summary["cancel_feedback"],
+    ) == ("argmax", "posthoc", "none")
+    traces = [
+        json.loads((out / f"pred_b0_h{h}/turn_trace.jsonl").read_text().splitlines()[0])
+        for h in (0, 240)
+    ]
+    assert traces[0]["blocks"] == traces[1]["blocks"]
+    assert [b["final_state_id"] for b in traces[1]["blocks"]] == expected
+    assert [b["previous_state_id"] for b in traces[1]["blocks"]] == [-1] + expected[:-1]
+    assert len(inputs) == 2 * 2 * len(expected)
+    n = len(expected)
+    assert inputs[:n] == inputs[n : 2 * n]
+    state_ids = tiny_config().soulx_layout["state_token_ids"]
+    assert [block[0] for block in inputs[1:n]] == [state_ids[i] for i in expected[:-1]]
+    assert [t["kind"] for t in traces[1]["transitions"]] == [
+        "candidate",
+        "cancel",
+        "candidate",
+        "confirm",
+    ]
+    assert "feedback_state_id" not in traces[1]["transitions"][1]
+    assert [t["kind"] for t in traces[0]["transitions"]].count("confirm") == 2
+    # The first onset cancelled the first C. BC alone does not cancel the second C.
+    assert traces[1]["transitions"][-1]["at_ms"] == 1400
+    assert summary["diagnostics"]["b0_h240"]["neg_by_label"]["incomplete"]["count"] == 1
+
+
+def test_argmax_stream_exposes_pending_complete_and_keeps_history():
+    decoder = NativeBlockDecoder(
+        SoulXQwen3ForStatePrediction(tiny_config()).eval(), finalize_mode="argmax"
+    )
+    stream = StateStream(160, decoder=decoder)
+    stream.start_segment()
+    pair = torch.tensor([decoder.model.config.soulx_layout["audio_token_ids"][:2]])
+    with torch.no_grad():
+        hidden = decoder.model.model(
+            torch.cat((decoder.header, pair), 1)
+        ).last_hidden_state[0, -1]
+        decoder.model.state_head.weight.zero_()
+        decoder.model.state_head.weight[COMPLETE].copy_(hidden)
+    state, _, reported, events = stream.push(pair, 200)
+    assert (state.item(), reported, events) == (COMPLETE, COMPLETE, [])
+    assert stream.advance(360, speech_resumed=True) == []
+    assert decoder.previous.item() == COMPLETE and decoder.cache.get_seq_length() == 4
+    for conflict in (
+        {"cancel_feedback": "incomplete"},
+        {"hold_scope": "round"},
+        {"reset_on_candidate": True},
+    ):
+        with pytest.raises(ValueError, match="argmax"):
+            StateStream(160, decoder=decoder, **conflict)
 
 
 @pytest.mark.parametrize(

@@ -127,6 +127,26 @@ bash launch_swift.sh
 
 旧目标是每个小批次的 `sum_c weight[c] * mean(CE_c)`，新目标是目标级别的加权均值，两者并不等价；旧 `0.08/0.09/0.24/0.13/0.006` 不应直接解释成新类别频率权重。
 
+## Backchannel 闭环历史挽回扰动（可选）
+
+纯 Teacher Forcing 训练中，独立附和段的前驱历史恒为 `<|user_backchannel|>`；若闭环推理首块因词未说完先输出 `nonidle`，后续块可能因未见过 `nonidle -> backchannel` 历史而被锁死。仅在 `WOASR_BACKEND=glm` 下，可通过环境变量或 `SOULX_HISTORY_CONFIG`（预设见 `config/swift_history_bc.json`）开启输入历史扰动，设置会同步写入训练 checkpoint 的 `config.json`（`soulx_history`）：
+
+| 参数 / 环境变量 | JSON 字段 | 默认 | 作用 |
+|---|---|---|---|
+| `BC_PREFIX_NONIDLE_PROB` | `bc_prefix_nonidle_prob` | `0.0` | 训练期（`model.train()`）对每个独立 `backchannel` 连续段，按该概率将其严格前缀 `1..L-1` 块的**输入历史 token** 替换为 `<|user_nonidle|>`；监督目标 `labels` 仍保持 `backchannel`，且至少保留末块为 `<|user_backchannel|>`（绝不制造 `nonidle -> idle`），验证/推理（`model.eval()`）严格不触发 |
+| `BC_PREFIX_MAX_BLOCKS` | `bc_prefix_max_blocks` | `0` | 前缀替换最大块数上限；`0` 表示不额外截断（最多替换 `L-1` 块） |
+| `BC_BOUNDARY_EXTEND` | `bc_boundary_extend` | `false` (`0`) | 编码阶段将独立 `backchannel` 段后紧邻的首个受监督静音 `idle` 边界块提升为 `backchannel`（不影响 `BC -> nonidle` 附和前缀段），使单块极短附和与发声期全 `nonidle` 历史也能在话音刚落的静音边界块挽回为 `backchannel` |
+
+示例：
+
+```bash
+BC_PREFIX_NONIDLE_PROB=0.6 BC_BOUNDARY_EXTEND=1 \
+SOULX_LOSS_CONFIG=config/swift_loss.json \
+MODEL=pretrained_models/Qwen3-0.6B-woasr-native \
+TRAIN_DATA=data_swift_train.jsonl VAL_DATA=data_swift_val.jsonl \
+NPROC_PER_NODE=8 DEEPSPEED=zero2 bash launch_swift.sh
+```
+
 ## 验证与使用
 
 Swift 自带 eval 为 teacher-forced loss/accuracy。最终选择 checkpoint 和 loss 方案应补闭环验证：
@@ -135,10 +155,12 @@ Swift 自带 eval 为 teacher-forced loss/accuracy。最终选择 checkpoint 和
 python -m soulx_swift.evaluate \
   --model ckpt/swift_woasr/.../checkpoint-200 \
   --data data_swift_val.jsonl --output closed_loop.json \
-  --device cuda --dtype bfloat16
+  --device cuda --dtype bfloat16 --finalize-mode argmax
 ```
 
-输出五分类混淆矩阵、precision/recall/F1、事件 F1、匹配事件的有符号/绝对平均延迟和截断数量；另报告 teacher-forced 混淆矩阵/准确率，以比较真实历史与预测历史的差异。未知参考块不计分，事件不跨未知区间匹配。事件匹配容差默认 +/-2 块（320 ms）；延迟是相对标签的块级偏移，不包含 encoder lookahead 和服务耗时。保持旧 `nonidle -> idle` 时在 complete/incomplete 中选更高分者的规则。闭环评估不读取参考状态作为下一步输入，默认每条样本连续上下文；不包含旧推理脚本的单轮 reset 策略。
+上例适用于 API 标注训练的模型。teacher-forced 和闭环验证均取五类原始分数的最大值。省略 `--finalize-mode argmax` 时沿用旧 raw 规则，遇到 `nonidle → idle` 时在 complete/incomplete 中选分数较高的一类。
+
+输出五分类混淆矩阵、precision/recall/F1、事件 F1、匹配事件的有符号和绝对平均延迟，以及截断数量。teacher-forced 使用参考历史，闭环验证使用预测历史，每条样本的上下文连续。未知参考块跳过计分，事件只在连续已知区间内匹配。事件匹配容差默认 ±2 块（320 ms），延迟按预测与标签的块位置计算。
 
 ```bash
 python -m pytest tests/test_swift_woasr.py tests/test_supervision_contract.py -q
@@ -168,6 +190,10 @@ python -m soulx_swift.convert_data --model prepared_model/from_legacy --input v3
 ```
 
 导出会核对原始 checkpoint tokenizer 的全部音频码、header 和五态 ID，按实际输入 ID、原模型行数和继承的权重行数分配表。若扩展 tokenizer 缺少未知状态符号，且原模型内已有独立的 FIM padding 行，导出器可用该行表示遮罩历史，映射记录在 soulx_layout。带两套完整音频符号的 tokenizer 可通过 --audio-prefix 指定。原始 tokenizer 可以放在 .pth 同目录或传 --legacy-tokenizer。换词表进行新实验时使用独立输出目录。
+
+默认复用已有的完整音频词族。只有一个不完整词族时，保留已有 ID 并补齐缺码；首次准备普通 Qwen 时创建一套。已有 `glm_audio_` 时指定 `--audio-prefix audio` 会在扩表前报出预计行数；确实要新建第二套时，另加 `--allow-new-audio-family`。通过 `--tokenizer` 更换映射时，导出器会对照底模保存的 `soulx_layout` 或随附 tokenizer 检查已有音频行。底模若只提供权重，外部 tokenizer 是唯一可用的 ID 映射依据。继承 legacy checkpoint 时仍须通过原始 ID 校验。
+
+可在 `soulx_export.json` 的 `audio_vocabulary` 中核对底模行数 `rows_before`、继承的 `legacy_rows`、实际导出行数 `rows_after`、准备前输入 tokenizer（`families_before`）与底模（`backbone_families`）各自已知的音频 ID 范围和数量，以及所选词族的 `reused_tokens`、`added_tokens` 和 `id_range_after`。ID 范围为闭区间，非连续 ID 的逐码映射保存在 `config.json` 的 `soulx_layout.audio_token_ids`。例如，16,384 个音频 ID 已在 151,936 至 168,319 且其他所需 ID 均在表内时，168,320 行的底模会原样保留行数。
 
 | WOASR_BACKEND | MODEL | 目标 |
 | --- | --- | --- |

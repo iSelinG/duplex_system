@@ -1,4 +1,6 @@
+import json
 from argparse import Namespace
+from pathlib import Path
 
 import pytest
 import torch
@@ -174,14 +176,52 @@ def test_transition_boundary_does_not_cross_samples():
     )
 
 
-def test_closed_loop_ignores_reference_states_and_save_reload(tmp_path):
+def test_vectorized_transition_weight_matches_reference_across_gaps_and_short_seq():
+    torch.manual_seed(7)
+    labels = torch.tensor(
+        [
+            [-100, -100, -100, -100, 0, -100, -100, 1, -100, -100, 1, -100, -100, 2],
+            [-100, -100, -100, -100, 1, -100, -100, -100, -100, -100, 2, -100, -100, 3],
+            [-100, -100, -100, -100, 4, -100, -100, 4, -100, -100, -100, -100, -100, -100],
+        ]
+    )
+    logits = torch.randn(3, 14, 5)
+    shifted = labels[:, 1:]
+    valid = shifted != -100
+    ref_ce = F.cross_entropy(logits[:, :-1][valid].float(), shifted[valid], reduction="none")
+    ref_boundary = torch.zeros_like(valid)
+    for row in range(labels.shape[0]):
+        pos = valid[row].nonzero(as_tuple=True)[0]
+        changed = (shifted[row, pos[1:]] != shifted[row, pos[:-1]]) & (
+            pos[1:] - pos[:-1] == 3
+        )
+        ref_boundary[row, pos[1:]] = changed
+    ref_loss = (ref_ce * torch.where(ref_boundary[valid], 2.5, 1.0)).sum() / valid.sum()
+    torch.testing.assert_close(
+        state_loss(logits, labels, {"transition_weight": 2.5}), ref_loss
+    )
+    # Short sequence (shifted length <= 3) has no transitions and must not error.
+    short_logits = torch.randn(1, 4, 5)
+    short_labels = torch.tensor([[-100, -100, -100, 2]])
+    torch.testing.assert_close(
+        state_loss(short_logits, short_labels, {"transition_weight": 3.0}),
+        state_loss(short_logits, short_labels),
+    )
+
+
+@pytest.mark.parametrize("mode", ["raw", "argmax"])
+def test_closed_loop_ignores_reference_states_and_save_reload(tmp_path, mode):
     cfg = tiny_config()
     model = SoulXQwen3ForStatePrediction(cfg).eval()
     ids = torch.tensor([encode_sequence(sequence(), cfg.soulx_layout)["input_ids"]])
-    predicted, logits = model.closed_loop_decode(ids)
+    predicted, logits = model.closed_loop_decode(ids, finalize_mode=mode)
+    if mode == "argmax":
+        assert torch.equal(predicted, logits.argmax(-1))
     changed = ids.clone()
     changed[:, 4::3] = cfg.soulx_layout["state_token_ids"][4]
-    torch.testing.assert_close(model.closed_loop_decode(changed)[1], logits)
+    torch.testing.assert_close(
+        model.closed_loop_decode(changed, finalize_mode=mode)[1], logits
+    )
     # Cache-based decoding equals a full forward with generated-state history.
     replay = ids.clone()
     replay[:, 4::3] = torch.tensor(cfg.soulx_layout["state_token_ids"])[predicted]
@@ -191,7 +231,44 @@ def test_closed_loop_ignores_reference_states_and_save_reload(tmp_path):
         )
     model.save_pretrained(tmp_path)
     loaded = SoulXQwen3ForStatePrediction.from_pretrained(tmp_path).eval()
-    torch.testing.assert_close(loaded.closed_loop_decode(ids)[1], logits)
+    torch.testing.assert_close(
+        loaded.closed_loop_decode(ids, finalize_mode=mode)[1], logits
+    )
+
+
+def test_validation_argmax_after_reference_nonidle(tmp_path, monkeypatch):
+    from soulx_swift.evaluate import main
+
+    model = SoulXQwen3ForStatePrediction(tiny_config()).eval()
+    with torch.no_grad():
+        model.state_head.weight.zero_()  # every argmax is idle, including after nonidle
+    model.save_pretrained(tmp_path / "model")
+    data, output = tmp_path / "val.jsonl", tmp_path / "metrics.json"
+    data.write_text(json.dumps({"sequence": sequence(states=(1, 0))}))
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "evaluate",
+            "--model",
+            str(tmp_path / "model"),
+            "--data",
+            str(data),
+            "--output",
+            str(output),
+            "--device",
+            "cpu",
+            "--finalize-mode",
+            "argmax",
+        ],
+    )
+    main()
+    report = json.loads(output.read_text())
+    assert report["finalize_mode"] == "argmax"
+    for key in (
+        "confusion_true_by_predicted",
+        "teacher_forced_confusion_true_by_predicted",
+    ):
+        assert report[key][0] == report[key][1] == [1, 0, 0, 0, 0]
 
 
 def test_full_export_optional_projector(tmp_path):
@@ -228,6 +305,99 @@ def test_full_export_optional_projector(tmp_path):
     assert result.get_input_embeddings().num_embeddings >= len(tokenizer)
     with pytest.raises(ValueError, match="overwrite"):
         prepare(args)
+
+
+def test_prepare_reuses_audio_rows_and_guards_tokenizer_overrides(tmp_path):
+    tok = tiny_tokenizer()
+    n = len(tok)
+    ids = make_layout(tok, 8)["audio_token_ids"]
+    src = tmp_path / "base"
+    cfg = tiny_config()
+    del cfg.soulx_layout  # An ordinary HF backbone only has its tokenizer as evidence.
+    Qwen3ForCausalLM(cfg).save_pretrained(src)
+    tok.save_pretrained(src)
+    codes = tmp_path / "codes.pt"
+    torch.save({"codebook.weight": torch.randn(8, 6)}, codes)
+    projector = tmp_path / "projector.pt"
+    torch.save(EncoderProjector(6, 16, 12).state_dict(), projector)
+    args = Namespace(
+        model=str(src),
+        glm_tokenizer=str(codes),
+        codebook_key=None,
+        soulx_checkpoint=None,
+        projector_checkpoint=str(projector),
+        projector_prefix="audio_projector.",
+        seed=42,
+        loss_config=None,
+        dtype="float32",
+        device="cpu",
+        projection_batch_size=4,
+    )
+
+    def export(name):
+        out = tmp_path / name
+        args.output = str(out)
+        prepare(args)
+        model = SoulXQwen3ForStatePrediction.from_pretrained(out)
+        audit = json.loads((out / "soulx_export.json").read_text())["audio_vocabulary"]
+        assert model.config.soulx_export["audio_vocabulary"] == audit
+        assert audit["rows_after"] == model.get_input_embeddings().num_embeddings
+        active_ids = model.config.soulx_layout["audio_token_ids"]
+        assert audit["id_range_after"] == [min(active_ids), max(active_ids)]
+        return audit, active_ids
+
+    audit, active_ids = export("reused")
+    assert active_ids == ids
+    assert audit["rows_before"] == audit["rows_after"] == n
+    assert audit["prefix"] == "audio" and audit["added_tokens"] == 0
+    assert audit["families_before"] == {
+        "audio": {"count": 8, "id_range": [min(ids), max(ids)]}
+    }
+
+    args.audio_prefix = "glm_audio"
+    with pytest.raises(ValueError, match="allow-new-audio-family"):
+        export("accidental")
+    assert not Path(args.output).exists()
+    args.allow_new_audio_family = True
+    audit, extra_ids = export("intentional")
+    assert extra_ids == list(range(n, n + 8))
+    assert audit["rows_after"] == n + 8 and audit["added_tokens"] == 8
+
+    # A replacement tokenizer can have the same length but no audio names.
+    vocab = {f"ordinary_{i}" if i in ids else t: i for t, i in tok.get_vocab().items()}
+    replacement = PreTrainedTokenizerFast(
+        tokenizer_object=Tokenizer(WordLevel(vocab, unk_token="<unk>")),
+        unk_token="<unk>",
+        eos_token="<eos>",
+        pad_token="<pad>",
+    )
+    replacement.save_pretrained(tmp_path / "replacement")
+    args.audio_prefix = None
+    args.allow_new_audio_family = False
+    args.tokenizer = str(tmp_path / "replacement")
+    with pytest.raises(ValueError, match="remaps the backbone"):
+        export("mismatched")
+    assert not Path(args.output).exists()
+    args.allow_new_audio_family = True
+    audit, _ = export("explicit_remap")
+    assert audit["families_before"] == {}
+    assert audit["backbone_families"]["audio"]["id_range"] == [min(ids), max(ids)]
+    args.allow_new_audio_family = False
+    # First registration on a backbone with no audio family is still supported.
+    replacement.save_pretrained(src)
+    audit, active_ids = export("first")
+    assert active_ids == extra_ids and audit["families_before"] == {}
+    assert audit["reused_tokens"] == 0 and audit["added_tokens"] == 8
+
+
+def test_partial_audio_family_without_code_zero_is_reused():
+    from soulx_swift.data import audio_families, choose_audio_prefix
+
+    families = audio_families({"<|glm_audio_4|>": 18}, 8)
+    assert choose_audio_prefix(families, 8) == "glm_audio"
+    complete = dict(enumerate(range(8)))
+    with pytest.raises(ValueError, match="choose --audio-prefix"):
+        choose_audio_prefix({"audio": complete, "glm_audio": complete}, 8)
 
 
 def test_pretrained_projector_and_dense_checkpoint_are_preserved():

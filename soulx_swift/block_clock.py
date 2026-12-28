@@ -1,6 +1,15 @@
-"""旧导入路径兼容层；实现位于 runtime.block_clock。"""
-from runtime.block_clock import *  # noqa: F401,F403
+"""Recording-relative clocks for 160 ms GLM blocks with 40 ms lookahead."""
 
-if __name__ == "__main__":
-    import runpy
-    runpy.run_module("runtime.block_clock", run_name="__main__")
+BLOCK_MS = 160
+LOOKAHEAD_MS = 40
+
+
+def block_event_ms(index, start_ms=0):
+    return start_ms + index * BLOCK_MS + LOOKAHEAD_MS
+
+
+def block_availability_ms(count, observed_until_ms, start_ms=0):
+    """Audio is available after the full block plus lookahead, capped at EOF."""
+    return [
+        min(block_event_ms(i + 1, start_ms), observed_until_ms) for i in range(count)
+    ]

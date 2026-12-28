@@ -15,6 +15,10 @@ export MASTER_ADDR="${MASTER_ADDR:-127.0.0.1}"
 export MODELSCOPE_OFFLINE="${MODELSCOPE_OFFLINE:-1}"
 export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 export USE_HF="${USE_HF:-1}"
+export SOULX_HISTORY_CONFIG="${SOULX_HISTORY_CONFIG:-}"
+export BC_PREFIX_NONIDLE_PROB="${BC_PREFIX_NONIDLE_PROB:-}"
+export BC_PREFIX_MAX_BLOCKS="${BC_PREFIX_MAX_BLOCKS:-}"
+export BC_BOUNDARY_EXTEND="${BC_BOUNDARY_EXTEND:-}"
 case "${WOASR_BACKEND:-glm}" in
   glm)
     MODEL="${MODEL:-pretrained_models/Qwen3-0.6B-woasr-native}"
@@ -22,6 +26,14 @@ case "${WOASR_BACKEND:-glm}" in
     loss=soulx_state
     default_ds=zero2
     default_output=ckpt/swift_woasr
+    ;;
+  glm_intent)
+    : "${MODEL:?Set MODEL to the output of python -m soulx_swift.prepare_intent}"
+    export WOASR_BACKEND=glm_intent
+    model_type=soulx_qwen3
+    loss=soulx_state
+    default_ds=zero2
+    default_output=ckpt/swift_woasr_intent
     ;;
   duplex_pure_ce)
     : "${MODEL:?Set MODEL to the legacy full-vocabulary state_llm checkpoint}"

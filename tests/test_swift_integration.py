@@ -15,6 +15,7 @@ from test_swift_woasr import sequence, tiny_config, tiny_tokenizer
 
 from soulx_swift.data import STATE_TOKENS, UNKNOWN_STATE
 from soulx_swift.model import SoulXQwen3ForStatePrediction
+from soulx_swift.prepare_intent import prepare_intent
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_SWIFT_INTEGRATION") != "1", reason="opt-in Swift CLI integration"
@@ -22,8 +23,10 @@ pytestmark = pytest.mark.skipif(
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("world_size", [1, 2])
-def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
+@pytest.mark.parametrize(
+    "world_size,intent", [(1, False), (2, False), (1, True), (2, True)]
+)
+def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size, intent):
     pytest.importorskip("swift")
     torch.manual_seed(42)
     model = SoulXQwen3ForStatePrediction(tiny_config())
@@ -32,6 +35,9 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
     model.save_pretrained(tmp_path / "model")
     tiny_tokenizer().save_pretrained(tmp_path / "model")
     (tmp_path / "model" / "soulx_export.json").write_text("{}\n")
+    if intent:
+        prepare_intent(tmp_path / "model", tmp_path / "intent")
+        original_head = original_head[:4]
     data = tmp_path / "data.jsonl"
     data.write_text(
         "".join(
@@ -40,7 +46,9 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
                     "messages": [
                         {
                             "role": "assistant",
-                            "content": sequence(states).replace(
+                            "content": sequence(states)
+                            if intent
+                            else sequence(states).replace(
                                 STATE_TOKENS[1], UNKNOWN_STATE
                             ),
                         }
@@ -48,13 +56,19 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
                 }
             )
             + "\n"
-            for states in [(0, 1, 2), (1, 3), (4,), (0, 4, 2)] * 2
+            for states in (
+                [(1, 1, 2), (1, 3), (4, 0), (4, 4, 0, 0)]
+                if intent
+                else [(0, 1, 2), (1, 3), (4,), (0, 4, 2)]
+            )
+            * 2
         )
     )
     env = {
         **os.environ,
         "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
-        "MODEL": str(tmp_path / "model"),
+        "MODEL": str(tmp_path / ("intent" if intent else "model")),
+        "WOASR_BACKEND": "glm_intent" if intent else "glm",
         "TRAIN_DATA": str(data),
         "VAL_DATA": str(data),
         "OUTPUT_DIR": str(tmp_path / "train"),
@@ -95,7 +109,10 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
         "cpu",
     ]
     env.pop("SOULX_LOSS_CONFIG", None)
-    if world_size == 2:
+    if intent:
+        env["BATCH_SIZE"] = "2"
+        env["EVAL_BATCH_SIZE"] = "2"
+    elif world_size == 2:
         costs = [[0] * 5 for _ in range(5)]
         costs[3][2] = 1
         loss_config = {
@@ -108,6 +125,8 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
         loss_path = tmp_path / "loss.json"
         loss_path.write_text(json.dumps(loss_config))
         env["SOULX_LOSS_CONFIG"] = str(loss_path)
+        env["BC_PREFIX_NONIDLE_PROB"] = "0.5"
+        env["BC_BOUNDARY_EXTEND"] = "1"
     result = subprocess.run(
         command,
         env=env,
@@ -123,8 +142,19 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
     trained = SoulXQwen3ForStatePrediction.from_pretrained(checkpoint)
     assert not torch.equal(trained.get_input_embeddings().weight, original_embed)
     assert not torch.equal(trained.state_head.weight, original_head)
-    if world_size == 2:
+    if intent:
+        assert trained.state_head.out_features == 4
+        assert trained.intent_head.weight.abs().sum().item() > 0
+        assert "eval_state_ce" in result.stdout + result.stderr
+        assert "eval_intent_bce" in result.stdout + result.stderr
+        assert "eval_intent_coverage" in result.stdout + result.stderr
+    elif world_size == 2:
         assert trained.config.soulx_loss == loss_config
+        assert trained.config.soulx_history == {
+            "bc_prefix_nonidle_prob": 0.5,
+            "bc_prefix_max_blocks": 0,
+            "bc_boundary_extend": True,
+        }
     assert (checkpoint / "soulx_export.json").exists()
     assert (
         json.loads((checkpoint / "trainer_state.json").read_text())["global_step"] == 2
@@ -164,7 +194,12 @@ def test_swift_cli_full_train_eval_save_resume(tmp_path, world_size):
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads((tmp_path / "closed_loop.json").read_text())["samples"] == 8
-    assert (
-        json.loads((tmp_path / "closed_loop.json").read_text())["ignored_blocks"] == 4
-    )
+    report = json.loads((tmp_path / "closed_loop.json").read_text())
+    assert report["samples"] == 8
+    assert report["ignored_blocks"] == (0 if intent else 4)
+    if intent:
+        assert len(report["state_order"]) == 4
+        assert report["intent"]["version"] == 2
+        assert report["intent"]["supervised_blocks"] == 22
+        for group in ("onset", "terminal"):
+            assert sum(map(sum, report["intent"][group + "_true_by_predicted"])) == 8

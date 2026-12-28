@@ -77,3 +77,35 @@ def test_manifest_packing_preserves_hash_clock_and_metadata(tmp_path):
     with pytest.raises(ValueError, match="digest"):
         convert(manifest, tmp_path / "bad.jsonl", encode, 1)
     assert not (tmp_path / "bad.jsonl").exists()
+
+
+def test_whisper_vq_blocks_guards_causal_block_size():
+    from types import SimpleNamespace
+    import torch
+    from soulx_swift.encode_glm import WhisperVQBlocks
+
+    class DummyEncoder(torch.nn.Module):
+        def __init__(self, causal_block_size):
+            super().__init__()
+            self.conv1 = SimpleNamespace(stride=(1,))
+            self.conv2 = SimpleNamespace(stride=(2,))
+            self.config = SimpleNamespace(
+                pooling_kernel_size=4, quantize_causal_block_size=causal_block_size
+            )
+            self.codebook = torch.nn.Embedding(8, 4)
+
+    extractor = SimpleNamespace(hop_length=160, sampling_rate=16000)
+    with pytest.raises(ValueError, match="quantize_causal_block_size"):
+        WhisperVQBlocks(DummyEncoder(200), extractor, "cpu")
+    with pytest.raises(ValueError, match="quantize_causal_block_size"):
+        WhisperVQBlocks(DummyEncoder(None), extractor, "cpu")
+    ok = WhisperVQBlocks(DummyEncoder(12), extractor, "cpu")
+    assert ok.causal_block_size == 12
+    override = WhisperVQBlocks(
+        DummyEncoder(200), extractor, "cpu", expected_causal_block_size=200
+    )
+    assert override.causal_block_size == 200
+    skipped = WhisperVQBlocks(
+        DummyEncoder(200), extractor, "cpu", expected_causal_block_size=None
+    )
+    assert skipped.causal_block_size == 200

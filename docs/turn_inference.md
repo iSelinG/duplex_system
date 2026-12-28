@@ -2,11 +2,28 @@
 
 五态索引依次是 idle、nonidle、complete、incomplete、backchannel。五分类头在每个块最后一个音频位置出 logits。完整词表的 state_llm 对照需使用它原来的推理与计分代码。
 
-## 决策与确认
+## API 五态标签
+
+API 标签中的 `complete` 表示到这个停顿为止，用户已经表达了一个完整意思。例如「我想吃一个梨子」的停顿处可以是 `complete`，下一块「还有苹果」可以直接是 `nonidle`。用这批标签训练的模型，在验证和线上都可选 `--finalize-mode argmax`。每 160 ms 直接输出五个 logits 中得分最高的一类，将该类别的 token 输入下一块。`complete` 和 `incomplete` 后都允许立即接语音。
+
+```bash
+python -m soulx_swift.evaluate --model "$CHECKPOINT" --data val.jsonl \
+  --output val_argmax.json --finalize-mode argmax
+python -m soulx_swift.eval_easyturn --model "$CHECKPOINT" --data "$GLM_MANIFEST" \
+  --output easyturn_argmax --finalize-mode argmax --hold-ms 0 240 --trace-blocks
+```
+
+线上使用 `decoder = NativeBlockDecoder(model.eval(), finalize_mode="argmax")` 和 `stream = StateStream(hold_ms=240, decoder=decoder)`。在录音起点调用 `start_segment()`。从 `push` 返回的 `state` 或 `reported_state` 读取五态，只用 `push`、`advance` 或 `accept_vad` 返回的确认事件触发回复。宿主需要在音频时钟到达 `deadline_ms` 时推进定时器，同一时刻先交付已观测到的人声恢复。H0 立即确认；H240 从候选块的 `available_ms` 起等待 240 ms。恢复人声会取消待发回复，模型按原预测继续解码。
+
+**为什么加了 hold 仍会误打断？** 默认撤销信号是 Silero 检测到的人声恢复。假设候选在 1000 ms 可用，H240 在 1240 ms 到期。如果到 1160 ms 又出现人声上升沿，待发回复会撤销。如果只有模型输出变成 `incomplete`，没有人声恢复信号，定时器仍会确认。已说完的附和「嗯」后面只有静音时，误判的 `complete` 同样可能到期。持续有声时要连当前有声状态一起拦截，可单独对照 `--cancel-while-voiced`，此项需要 Silero 帧标记。
+
+EasyTurn 内置评分按整条负样本计数。一条 `incomplete` 或 `backchannel` 只要有一次确认就记一次误打断。第一候选撤销以后，后面的新候选仍可被确认。检查 `turn_trace.jsonl` 的 `candidate / cancel / confirm`，用 `trajectory_index` 对应同一候选。`--trace-blocks` 另存逐块 `final_state_id`。比较 H0 和 H240 时，五态和模型历史相同，确认事件和接话延迟可以不同。
+
+## 旧版决策与确认
 
 `complete_bias` 是在 class 2 上一次性加的 logit 偏移，默认 0。argmax 和 nonidle→idle 时的 complete/incomplete 裁决读取同一组调整后的分数。模型下个块的输入使用裁决后的原生状态 token。模型返回的 logits 保留原值。启用撤销回灌时，GLM 评测对每个 bias × hold 组合独立运行模型，音频码相同，反馈历史随撤销而改变。
 
-`soulx_swift.turns.StateStream` 处理产品事件。在线把解码器绑定到事件流，显式调用 `start_segment(start_ms)` 会同时清空 KV 和待确认候选。默认连续模式从录音 0 ms 起跑。GLM 推理端可以按以下顺序传入每块已映射到 embedding 表的两个 audio ID。
+`soulx_swift.turns.StateStream` 处理产品事件。默认轮内 hold 模式下，在线把解码器绑定到事件流，显式调用 `start_segment(start_ms)` 会同时清空 KV 和待确认候选。默认连续模式从录音 0 ms 起跑。GLM 推理端可以按以下顺序传入每块已映射到 embedding 表的两个 audio ID。
 
 ```python
 from soulx_swift.model import NativeBlockDecoder
@@ -20,7 +37,7 @@ state, raw_logits, reported_state, events = stream.push(audio_ids, available_ms)
 
 host 按同一音频时钟把已观测的人声恢复交给 `stream.advance(now_ms, speech_resumed=True)`，并在 `stream.deadline_ms` 到时调用 `advance`，消费这两个入口返回的事件。同一时刻先交付人声恢复。H0 立即确认。H>0 时，连续 complete 的首块开窗，待确认的 complete 对上层显示 nonidle。截止时及之前的人声恢复撤销候选。此时回到候选块两个音频 ID 之后的 KV 位置，将该块的反馈 token 改为 incomplete，再用修正后的历史逐块重算 hold 内已经输入的音频。重算只更新 decoder 历史，已过去的块不会向 agent 补发事件。人声恢复后的新块可以再次产生候选。确认成功则沿用 complete 历史。预卷音频用 `push(..., warmup=True)` 预热模型。
 
-`--cancel-feedback incomplete` 是默认策略，`nonidle` 可选择另一种反馈。`none` 复核原先只撤销产品事件的行为。一次只保留当前候选的回滚位置和待重放的音频码。全注意力缓存按长度裁剪；采用滑窗的 checkpoint 会保留候选位置的缓存快照。EOF 调用 `end_segment()` 丢弃尚未到期的候选。外部 Silero 使用 16 kHz/512 样本帧，阈值 0.5，至少 500 ms 静音后才能触发新段，最多回看 500 ms 实际 PCM。短暂停顿后的阈值上升沿也可以撤销 hold。这里的人声恢复时刻取帧**末端**。
+`--cancel-feedback incomplete` 是默认策略，`nonidle` 可选择另一种反馈。`none` 复核原先只撤销产品事件的行为。一次只保留当前候选的回滚位置和待重放的音频码。全注意力缓存按长度裁剪；采用滑窗的 checkpoint 会保留候选位置的缓存快照。录音结束时先调 `advance(observed_until_ms)` 消费到期事件，再调 `end_segment(reason="eof")` 丢弃尚未到期的候选。外部 Silero 使用 16 kHz/512 样本帧，阈值 0.5，至少 500 ms 静音后才能触发新段，最多回看 500 ms 实际 PCM。短暂停顿后的阈值上升沿也可以撤销 hold。这里的人声恢复时刻取帧**末端**。
 
 | 事件字段 | 第一块完整、录音从零开始时的含义 |
 | --- | --- |
@@ -38,7 +55,7 @@ host 按同一音频时钟把已观测的人声恢复交给 `stream.advance(now_
 {"id":"clip-1","label":"complete","speech_end_ms":370,"observed_until_ms":480,"audio_codes":[[12,35],[3,8],[11,21]],"speech_resumed_ms":[96]}
 ```
 
-扫 hold 时，每条需有人声恢复时间列表，或提供同一条已对齐的 16 kHz 单声道文件 `audio` 和 `--silero-jit` 本地模型。列表中的时间是当时已经获得恢复证据的时刻。离线 Silero 只提供撤销证据。可选 `state_label_ids` 和 `block_loss_mask` 启用逐块召回与 complete/incomplete 双向混淆计数。EasyTurn 的单条话语标签不具有逐块标签的含义。
+扫 hold 时，每条需有人声恢复时间列表，或提供同一条已对齐的 16 kHz 单声道文件 `audio` 和 `--silero-jit` 本地模型。列表中的时间是当时已经获得恢复证据的时刻。连续模式用这些上升沿撤销 hold，分轮模式还使用 Silero 的起段和结束标记。可选 `state_label_ids` 和 `block_loss_mask` 启用逐块召回与 complete/incomplete 双向混淆计数。EasyTurn 的单条话语标签不具有逐块标签的含义。
 
 ### 现有 EasyTurn-zh 归档口径
 
@@ -63,15 +80,22 @@ python -m soulx_swift.eval_easyturn --model "$CHECKPOINT" --data "$GLM_MANIFEST"
 
 ### 旧 runtime 对齐实验
 
-三个开关可单独启用，默认沿用连续解码。对照建议固定相同的五类 checkpoint、800 条音轨、bias 1.5、H240、`[-150,800]` 和撤销回灌 incomplete，先把 `--nonidle-min-complete-prob` 设为 0。
+对照使用同一五类 checkpoint、同一批 800 条音轨、同一份旧 FSM 表和相同的评分时钟。下列开关分别控制模型反馈与产品事件。
 
 | 设置 | 生效位置与含义 |
 | --- | --- |
-| `--raw-complete-threshold 0.5` | 当原始五类 argmax 为 complete、原始 P(complete) ≤ 0.5、当前正在说话、裁决结果仍为 complete 时，改为 nonidle 并回灌。raw nonidle 被 bias 翻转的帧仍由原有的 nonidle 开关控制。 |
-| `--speaking-source vad`（默认）/ `segment` | vad 使用截至当前可用音频的最后一个完整 Silero 帧。segment 使用活动轮次，从开段延续到结束；连续模式下覆盖整个录音。应对照旧运行时的 speaking 标志选择。 |
-| `--segment-mode silero-start` | 第一次达到 Silero 起段条件后从预卷起点启动，预热模型，之后连续解码到 EOF。用于单独量化起点的影响。 |
-| `--segment-mode silero-rounds` | 确认 complete、因果 Silero 段结束或 EOF 时释放待确认状态和 decoder KV。下一次合格的 Silero 起段触发新轮。默认 `--round-end silero` 在观察到至少 500 ms 静音的首个完整帧末端结束。若旧系统只认宿主显式 end，可在提码和评测都加 `--round-end explicit`，此时静音只更新 speaking，等待确认或宿主结束。 |
-| `--minimal-fsm` / `--fsm-table PATH` | 最小掩码禁止 idle→complete 和 complete→complete，首块按 idle 查表，保留 backchannel。精确复核可传旧表导出的 JSON 对象，五个源状态名各映射到非空的允许目标状态名列表。二者择一。 |
+| `--finalize-mode raw`（默认） | v6 的五类 argmax 与 nonidle→idle 裁决。`--raw-complete-threshold 0.5` 对正在说话时的原始 complete 计算未加 bias 的五类概率。 |
+| `--finalize-mode argmax` | API 五态标签。直接使用原始 logits，自动使用 posthoc 和 cancel-feedback none。 |
+| `--finalize-mode allowed` | 先加 complete bias，再屏蔽当前状态禁止的转移，取剩余候选的 argmax，并在同一组分数上做 softmax。说话时 complete 候选概率 ≤ 0.5、未说话时 idle 候选概率 ≤ 0.75，均回退到 nonidle，前提是 FSM 允许 nonidle。其余候选直接回灌。阈值可用 `--complete-threshold` 和 `--idle-threshold` 调整。状态转移由传入的表决定。 |
+| `--speaking-source segment` / `vad` | segment 在活动轮内为真，预卷中早于起段检测的块按当时尚未起段处理。vad 取该块截止时已经观测到的最近完整 Silero 帧。 |
+| `--segment-mode silero-start` / `silero-rounds` | 前者只起段一次，后者根据 `--round-end` 管理轮次。评测省略 `--round-end` 时按每条清单的 `round_code_end` 取值，旧清单缺字段时沿用 silero。explicit 提取的完整码可用于两种回放。 |
+| `--hold-scope round`（默认） | 轮次结束时丢弃其未到期候选。在 silero-rounds 模式中，确认也结束轮次。撤销默认回灌 incomplete 并重放。 |
+| `--hold-scope posthoc` | 候选归属原始轮次，定时器在录音级运行。Silero end 或宿主显式 end 可立即清 KV，计时继续。截止前或恰在截止时恢复人声即撤销，截止确认时只发布产品事件。此模式使用 `--cancel-feedback none`，固定模型轨迹以比较不同 hold。真正 EOF 时仅处置已观测到录音截止时刻的事件。 |
+| `--fsm-table PATH` | 旧 runtime 导出的 JSON 白名单，五个源状态名各映射到允许目标状态名列表。`config/fsm_5class.json` 保留旧转移结构同时允许 `nonidle → backchannel`。`--minimal-fsm` 供独立实验使用。 |
+| `--force-first-nonidle` | 段首块（`previous < 0`）若裁决为 `idle` 则改写为 `nonidle` 再回灌（对齐旧 runtime `_is_start == 1` 行为，避免软起音首块注入 `idle` 历史导致后续误打断大幅升高）。 |
+| `--cancel-while-voiced` | 确认窗不仅在 Silero 上升沿撤销，只要候选产生瞬间或窗内任意时刻 Silero 仍处于人声状态（`voiced=True`）即撤销候选，减少句中持续说话时的抢话与误打断。 |
+
+> 对齐要点：旧 runtime 中 `_is_speaking` 在常规起段路径从未置 True（`complete_threshold=0.5` 实际未生效），且 `Semantic Complete` 后同时重置解码器与 Silero VAD。因此在 `soulx_swift` 对齐旧 runtime 或生产部署时，推荐组合 `--segment-mode silero-rounds --round-end explicit --finalize-mode allowed --fsm-table config/fsm_5class.json --complete-threshold 0 --force-first-nonidle --cancel-while-voiced`（不开启 `--reset-on-candidate`，避免未确认早触发后解码器被提前关闭导致漏判）。
 
 每个合格起点从最多 500 ms 实际预卷 PCM 重新提码，复用 GLM 的 960 ms 左历史、160 ms 当前块和 40 ms 前瞻。完全位于首个人声帧之前的块只预热。语音确认、撤销与超时使用录音的绝对音频时刻。无起段样本也参与评分。分段后的块位置与原录音网格可能不重合，因此此模式只计算录音级指标。逐块标注指标请使用连续模式。
 
@@ -83,20 +107,45 @@ PYTHONPATH="$SOULX_DUPLUG${PYTHONPATH:+:$PYTHONPATH}" "$GLM_PYTHON" -m soulx_swi
   --glm-tokenizer "$GLM_TOKENIZER" --silero-jit "$SILERO_JIT" --round-end explicit --device cuda --batch-size 8
 ```
 
-然后在五类 checkpoint 的环境中运行。这里按旧候选事件时钟计分。内置输出同时保存含 hold 延迟的 confirmed 结果。
+在五类 checkpoint 的环境中运行以下 Bash 命令，`OLD_FSM` 指向此次旧 runtime 实际使用的表。下面五组共享音频、预卷、bias、H240、窗口与 confirmed 时钟。A 对应用户报告的 v6 基线（all 接话/抢话/漏判/误打断为 85.0/9.5/5.5/48.2）。B 只更改候选裁决。C 与 B 对照，隔离轮末截断的影响。D 与 C 对照，检验保留跨轮候选及独立模型轨迹后的结果。E 与 D 只差模型裁决为 complete 时是否立即结束 decoder 轮次。
 
 ```bash
-python -m soulx_swift.eval_easyturn --model "$CHECKPOINT" --data easyturn-zh-aligned-800/glm-rounds.jsonl \
-  --bias 1.5 --hold-ms 240 --cancel-feedback incomplete --nonidle-min-complete-prob 0 \
-  --raw-complete-threshold 0.5 --speaking-source vad --segment-mode silero-rounds --minimal-fsm \
-  --event-time event --window-ms -150 800 --output alignment_h240
+common=(--model "$CHECKPOINT" --data easyturn-zh-aligned-800/glm-rounds.jsonl
+  --bias 1.5 --hold-ms 240 --window-ms -150 800 --event-time confirmed
+  --segment-mode silero-rounds --speaking-source segment --fsm-table "$OLD_FSM"
+  --complete-threshold 0.5 --nonidle-min-complete-prob 0)
+
+python -m soulx_swift.eval_easyturn "${common[@]}" --round-end explicit \
+  --finalize-mode raw --hold-scope round --cancel-feedback incomplete --output alignment_A
+python -m soulx_swift.eval_easyturn "${common[@]}" --round-end explicit \
+  --finalize-mode allowed --hold-scope round --cancel-feedback incomplete --output alignment_B
+python -m soulx_swift.eval_easyturn "${common[@]}" --round-end silero \
+  --finalize-mode allowed --hold-scope round --cancel-feedback incomplete --output alignment_C
+python -m soulx_swift.eval_easyturn "${common[@]}" --round-end silero \
+  --finalize-mode allowed --hold-scope posthoc --cancel-feedback none --output alignment_D
+python -m soulx_swift.eval_easyturn "${common[@]}" --round-end silero \
+  --finalize-mode allowed --hold-scope posthoc --cancel-feedback none --reset-on-candidate --output alignment_E
 ```
 
-从同一新清单逐项比较 continuous、只加 raw 门控、silero-start、silero-rounds，最后加 FSM。优先核对同一 ID 的最早分歧。`turn_trace.jsonl` 中的 `rounds` 保存预卷起点、检测时刻、预热块数、结束时刻和原因。`block_index` 是轮内编号，`trajectory_index` 是录音内实际经过 decoder 的块编号，`suppressed_raw_complete` 使用后者。先核对第一轮何时开始、第一次 complete 从何而来，再看四指标与 real 子集。
+如果已有旧 runtime 在相同窗口与 confirmed 时钟的逐录音结局，可给各组追加 `--baseline-outcomes "$OLD_OUTCOMES"` 做配对比较。优先核对 incomplete 的误打断分子与分母，同时检查 POS 的抢话与漏判、backchannel 和 real 子集。88.5% 接话与 39.0% NEG 是旧 runtime 的实测对照值，新组合需用训练好的 checkpoint 实测。
+
+`summary.json` 记录有效的 finalize、hold、阈值和各 round-end 策略的录音数。`turn_trace.jsonl` 逐录音记录实际 round-end、候选被改为 nonidle 时的 speaking 与允许集合概率，以及每轮的起点、检测、预热块数、结束原因。跨轮确认、撤销保留原候选的 `round_index`、轮内 `block_index` 与录音内 `trajectory_index`。
 
 `event_ms = round_start_ms + block_index × 160 + 40`。如果在共同的首块标记上测得与旧 `fed` 有固定偏移，可用 `--event-offset-ms N` 仅校准本模型的 event 评分。原始事件字段、hold 到期时间和 confirmed 评分仍使用各自的音频时钟。不要根据命中率选择偏移。旧评分器可通过 `--scorer PATH` 自行处理时钟和窗口。外部基线应导出到已对齐的坐标系。
 
-在线宿主可把每个 512 样本帧交给 `SileroStartGate.push(pcm, probability)`，再把返回值传给 `StateStream.accept_vad(mark, start_on_silero=True, end_on_silence=True)`。使用 `StateStream(..., reset_on_confirm=True, speaking_source="vad")`。返回的新起点和 `mark["pcm"]` 用于初始化本轮 GLM 音频缓冲；仅在活动轮次向 `stream.push` 交付到时的码。预卷块按原块截止时间的 speaking 标志传 `speaking=`，完整前置块传 `warmup=True`。同一时刻先交付 Silero 帧，再处理到期定时器和音频块，消费各入口返回的确认事件。宿主显式结束时调用 `end_segment()`。
+线上复用 D 时，构造 `NativeBlockDecoder(model.eval(), complete_bias=1.5, finalize_mode="allowed", allowed_next=mask)` 和 `StateStream(240, decoder=decoder, hold_scope="posthoc", speaking_source="segment")`。每段录音创建一个事件流。把每个 512 样本 Silero 帧的标记交给 `accept_vad(mark, start_on_silero=True, end_on_silence=True)`。仅在活动轮次交付 GLM 码，预卷块传对应的 `speaking=` 与 `warmup=`。**轮外也要调度 `deadline_ms` 并消费 `advance` 返回的事件。** 同一时刻先交付人声恢复，再处理到期定时器和音频块。宿主显式结束单轮时调用 `end_segment()`。录音 EOF 则先推进至实际观测截止时刻，再调用 `end_segment(reason="eof")`。
+
+### 对齐首次分歧
+
+旧 runtime 若在模型给出 complete 的时刻收轮，再由外层等待 H240，使用 E。线上对应参数是 `StateStream(..., hold_scope="posthoc", reset_on_candidate=True)`。非预热块经 FSM 和置信度门控最终得到 complete 后，即使产品端还显示 nonidle，decoder 也会在该块的 `available_ms` 清 KV，轮末原因为 `model_complete`。候选在原轮的绝对时钟上等待，恢复人声仍可撤销；下一轮从下一个合格的 Silero 起点及其预卷重建。重启沿用输入清单里的 Silero 起段标记。旧宿主是否同时重置 VAD 及其静音计数，需要和旧起段时刻核对。
+
+在相同的 posthoc 配置下，D 和 E 的首个候选及其确认窗相同。对首候选直接确认的 NEG，单改此后的 reset 无法挽回这次误打断。`diagnostics.<配置>.neg_first_confirm_timing.<标签>.from_first_candidate` 的 `count/known` 给出该标签误打断中首候选直接确认的条数与误打断总条数。它与“确认时已过末个人声帧”的计数回答不同的问题。
+
+从同一条旧、新结果不一致的 incomplete 录音开始，可在 E（或 D）的命令末尾加 `--trace-blocks`，输出到新目录。按轮次和采样时刻逐块核对 `turn_trace.jsonl` 的 `blocks`。
+
+1. 对齐 `rounds.start_ms/detected_ms`、预热块及 `audio_token_ids`。录音相同也可能因预卷起点不同而得到不同音频码。
+2. 在首个不同状态处，比较 `previous_state_id`、`raw_logits`、`speaking` 和 `candidate_id`。同一个候选在允许集合内的 `candidate_prob_before_bias` 与 `candidate_prob_after_bias` 都会写出，当前 allowed 模式门控使用后者。
+3. 对齐 `final_state_id`、`model_complete` 轮末、下一次起段，再比较候选的 `event_ms` 和产品的 `confirmed_ms`。同一条 NEG 的首候选已经确认时，仅平移 event 时钟不会改变该条结局。
 
 ### 检查 incomplete 误打断
 

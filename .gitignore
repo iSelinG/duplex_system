@@ -21,3 +21,7 @@ data/
 *.mp3
 train*.jsonl
 val*.jsonl
+
+# 本地对话实验产物
+outputs_intent/
+

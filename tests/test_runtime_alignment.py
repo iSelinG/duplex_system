@@ -50,7 +50,7 @@ class TwoOnsets:
         return probability
 
 
-def prepared_row(tmp_path):
+def prepared_row(tmp_path, round_end="silero"):
     source = tmp_path / "audio.wav"
     pcm = np.full(60 * 512, 200, dtype="<i2")
     with wave.open(str(source), "wb") as out:
@@ -76,7 +76,7 @@ def prepared_row(tmp_path):
 
     encode.codebook_sha256 = "tiny"
     dest = tmp_path / "codes.jsonl"
-    convert(source_manifest, dest, encode, 4, vad=TwoOnsets())
+    convert(source_manifest, dest, encode, 4, vad=TwoOnsets(), round_end=round_end)
     return json.loads(dest.read_text())
 
 
@@ -291,3 +291,379 @@ def test_frame_driven_live_and_cached_replay_confirm_same_rounds(tmp_path):
         {k: v for k, v in event.items() if k not in ("trajectory_index", "round_index")}
         for event in cached
     ]
+
+
+def test_allowed_candidate_softmax_and_idle_finalize():
+    from soulx_swift.turns import BACKCHANNEL, IDLE, INCOMPLETE, NONIDLE
+
+    prev = torch.tensor([NONIDLE])
+    logits = torch.tensor([[12.0, 1.0, 0.0, 1.0, -5.0]])
+    mask = torch.ones((5, 5), dtype=torch.bool)
+    mask[NONIDLE, [IDLE, BACKCHANNEL]] = False
+
+    def decide(raw, **kwargs):
+        return next_states(
+            raw, prev, finalize_mode="allowed", allowed_next=mask, **kwargs
+        ).item()
+
+    # A forbidden raw winner and +1.5 bias produce an allowed complete candidate.
+    allowed_p = torch.tensor([1.0, 1.5, 1.0]).softmax(0)[1].item()
+    assert (
+        decide(
+            logits, complete_bias=1.5, speaking=True, raw_complete_threshold=allowed_p
+        )
+        == NONIDLE
+    )
+    assert (
+        decide(
+            logits,
+            complete_bias=1.5,
+            speaking=True,
+            raw_complete_threshold=allowed_p - 0.001,
+        )
+        == COMPLETE
+    )
+    assert decide(logits, complete_bias=1.5, speaking=False) == COMPLETE
+    # Removing competitors changes confidence even while the raw five logits stay fixed.
+    mask[NONIDLE, INCOMPLETE] = False
+    assert decide(logits, complete_bias=1.5, speaking=True) == COMPLETE
+    mask[:] = True
+    weak_idle = torch.tensor([[1.0, 0.0, 0.0, 0.0, 0.0]])
+    idle_p = weak_idle.softmax(-1)[0, IDLE].item()
+    assert decide(weak_idle, idle_threshold=idle_p) == NONIDLE
+    assert decide(weak_idle, idle_threshold=idle_p - 0.001) == IDLE
+    assert decide(weak_idle, speaking=True) == IDLE
+    mask[NONIDLE, NONIDLE] = False
+    assert decide(weak_idle) == IDLE
+    assert decide(torch.tensor([[0.0, 0.0, 0.0, 0.0, 2.0]])) == BACKCHANNEL
+
+
+def test_posthoc_live_timer_never_resets_another_round():
+    resets = []
+    stream = StateStream(
+        240, hold_scope="posthoc", reset_decoder=lambda: resets.append(True)
+    )
+    stream.start_segment()
+    stream.observe(COMPLETE, 200)
+    stream.advance(260)
+    stream.end_segment(reason="vad_end")
+    assert len(resets) == 2 and stream.deadline_ms == 440
+    # An explicit host start can open a new decoder without a speech onset.
+    stream.start_segment(100)
+    events = stream.advance(440)
+    assert events[0]["round_index"] == 0 and events[0]["confirmed_ms"] == 440
+    assert stream.segment_active and len(resets) == 3 and not stream.run_confirmed
+    assert stream.deadline_ms is None
+    with pytest.raises(ValueError, match="Post-hoc"):
+        StateStream(240, hold_scope="posthoc", cancel_feedback="incomplete")
+
+
+@pytest.mark.parametrize("eof,expected", [(439, "drop"), (440, "confirm")])
+def test_posthoc_eof_without_active_decoder(eof, expected):
+    trace = []
+    stream = StateStream(240, hold_scope="posthoc", on_transition=trace.append)
+    stream.start_segment()
+    stream.observe(COMPLETE, 200)
+    stream.advance(300)
+    stream.end_segment(reason="vad_end")
+    events = stream.advance(eof)
+    stream.end_segment(reason="eof")
+    assert [t["kind"] for t in trace] == ["candidate", expected]
+    assert trace[-1]["at_ms"] == eof and stream.deadline_ms is None
+    assert bool(events) == (expected == "confirm")
+
+
+def test_posthoc_across_vad_end_onset_and_eof(tmp_path):
+    row = prepared_row(tmp_path, round_end="explicit")
+    model = SoulXQwen3ForStatePrediction(tiny_config()).eval()
+    args = options(tmp_path, model)
+    args.round_end = "silero"
+    args.hold_scope = "posthoc"
+    decoder = native_decoder(args)
+    paths = list(decoder.trajectories(row, 100, [0, 600, 716], "none"))
+    _, base, immediate, _ = paths[0]
+    _, clip, events, trace = paths[1]
+    _, exact, cancelled, cancel_trace = paths[2]
+    assert base.states == clip.states == exact.states
+    assert base.availability_ms == clip.availability_ms == exact.availability_ms
+    assert len(immediate) == 2 and base.rounds == clip.rounds == exact.rounds
+    assert (
+        clip.rounds[0]["end_ms"] == 1120 and clip.rounds[0]["end_reason"] == "vad_end"
+    )
+    assert [(e["round_index"], e["event_ms"], e["confirmed_ms"]) for e in events] == [
+        (0, 596, 1356)
+    ]
+    assert [
+        t["round_index"] for t in trace if t["kind"] == "drop" and t["reason"] == "eof"
+    ] == [1]
+    assert not cancelled
+    cancel = next(t for t in cancel_trace if t["kind"] == "cancel")
+    assert (cancel["at_ms"], cancel["deadline_ms"], cancel["round_index"]) == (
+        1472,
+        1472,
+        0,
+    )
+    assert "feedback_state_id" not in cancel
+    assert cancel["trajectory_index"] == immediate[0]["trajectory_index"]
+
+
+def test_eval_inherits_explicit_code_end_and_records_effective_policy(tmp_path):
+    row = prepared_row(tmp_path, round_end="explicit")
+    args = options(tmp_path, SoulXQwen3ForStatePrediction(tiny_config()).eval())
+    args.hold_ms = [600]
+    args.event_time = "confirmed"
+    args.finalize_mode = "allowed"
+    args.speaking_source = "segment"
+    args.data.write_text(
+        "\n".join(json.dumps(r) for r in (row, dict(row, id="neg", label="incomplete")))
+    )
+    decoder = native_decoder(args)
+    # The report describes the policy bound to this decoder, including defaults.
+    args.raw_complete_threshold = 0.1
+    run(args, decoder)
+    summary = json.loads((args.output / "summary.json").read_text())
+    assert summary["round_end"] == "explicit" and summary["round_end_counts"] == {
+        "explicit": 2
+    }
+    assert (
+        summary["raw_complete_threshold"] == 0.5 and summary["idle_threshold"] == 0.75
+    )
+    folder = args.output / "pred_b100_h600"
+    trace = json.loads((folder / "turn_trace.jsonl").read_text().splitlines()[0])
+    prediction = json.loads((folder / "zh.jsonl").read_text().splitlines()[0])
+    assert prediction["first_complete_ms"] == 1356
+    assert (
+        trace["round_end"] == "explicit"
+        and trace["rounds"][0]["end_reason"] == "confirmed"
+    )
+    first = next(t for t in trace["transitions"] if t["kind"] == "candidate")
+    assert first["decision"]["allowed_candidate_probability"] > 0.99
+
+
+def test_weak_allowed_candidate_is_fed_to_next_block_and_traced(tmp_path):
+    model = SoulXQwen3ForStatePrediction(tiny_config()).eval()
+    with torch.no_grad():
+        model.state_head.weight.zero_()
+    args = options(tmp_path, model)
+    args.segment_mode = "continuous"
+    args.finalize_mode = "allowed"
+    args.speaking_source = "segment"
+    decode = native_decoder(args)
+    inputs = []
+    hook = decode.model.register_forward_pre_hook(
+        lambda model, args, kwargs: inputs.append(kwargs["input_ids"].tolist()),
+        with_kwargs=True,
+    )
+    row = {"id": "weak", "audio_codes": [[0, 1], [0, 1]], "observed_until_ms": 320}
+    try:
+        _, clip, events, _ = next(decode.trajectories(row, 0.1, [0], "none"))
+    finally:
+        hook.remove()
+    assert clip.states == [1, 1] and not events
+    assert inputs[1][0][0] == model.config.soulx_layout["state_token_ids"][1]
+    assert [item["trajectory_index"] for item in clip.finalize_overrides] == [0, 1]
+    assert all(
+        item["candidate"] == "complete"
+        and item["speaking"]
+        and item["allowed_probability"] < 0.5
+        for item in clip.finalize_overrides
+    )
+
+
+@torch.no_grad()
+def test_candidate_reset_uses_finalized_state_and_clears_live_kv():
+    model = SoulXQwen3ForStatePrediction(tiny_config()).eval()
+    model.state_head.weight.zero_()
+    decoder = NativeBlockDecoder(model, 0.1, finalize_mode="allowed")
+    pair = torch.tensor([model.config.soulx_layout["audio_token_ids"][:2]])
+    stream = StateStream(
+        240, decoder=decoder, hold_scope="posthoc", reset_on_candidate=True
+    )
+    stream.start_segment()
+    state, _, _, _ = stream.push(pair, 200, warmup=True, speaking=False)
+    assert (
+        state.item() == COMPLETE
+        and stream.segment_active
+        and stream.deadline_ms is None
+    )
+    state, _, _, _ = stream.push(pair, 360, speaking=True)
+    assert state.item() == 1 and stream.segment_active and decoder.cache is not None
+    state, _, reported, events = stream.push(pair, 520, speaking=False)
+    assert state.item() == COMPLETE and reported == 1 and not events
+    assert not stream.segment_active and stream.end_reason == "model_complete"
+    assert decoder.cache is None and decoder.previous.item() == -1
+    assert stream.deadline_ms == 760
+    assert stream.advance(760) == [
+        {
+            "block_index": 2,
+            "event_ms": 360,
+            "available_ms": 520,
+            "round_index": 0,
+            "deadline_ms": 760,
+            "confirmed_ms": 760,
+        }
+    ]
+
+
+def test_candidate_reset_posthoc_rounds_preserve_first_candidate_and_product_clock(
+    tmp_path,
+):
+    row = prepared_row(tmp_path, round_end="explicit")
+    args = options(tmp_path, SoulXQwen3ForStatePrediction(tiny_config()).eval())
+    args.round_end = "silero"
+    args.hold_scope = "posthoc"
+    args.cancel_feedback = "none"
+    args.finalize_mode = "allowed"
+    args.speaking_source = "segment"
+    args.trace_blocks = True
+    args.event_time = "confirmed"
+    args.event_offset_ms = 0
+    args.hold_ms = [0, 240, 716]
+    _, baseline, _, _ = next(native_decoder(args).trajectories(row, 100, [240], "none"))
+    args.reset_on_candidate = True
+    args.data.write_text(
+        "\n".join(json.dumps(r) for r in (row, dict(row, id="neg", label="incomplete")))
+    )
+    run(args, native_decoder(args))
+
+    def read(hold, name):
+        return json.loads(
+            (args.output / f"pred_b100_h{hold}" / name).read_text().splitlines()[0]
+        )
+
+    trace = read(240, "turn_trace.jsonl")
+    summary = json.loads((args.output / "summary.json").read_text())
+    assert summary["reset_on_candidate"]
+    assert summary["diagnostics"]["b100_h240"]["neg_first_confirm_timing"][
+        "incomplete"
+    ]["from_first_candidate"] == {"count": 1, "known": 1, "unknown": 0}
+    assert trace["reset_on_candidate"] and trace["blocks"][:4] == baseline.blocks[:4]
+    assert [r["end_reason"] for r in trace["rounds"]] == ["model_complete"] * 2
+    assert [r["end_ms"] for r in trace["rounds"]] == [756, 1620]
+    assert [r["end_ms"] for r in baseline.rounds] != [756, 1620]
+    assert (
+        trace["blocks"]
+        == read(0, "turn_trace.jsonl")["blocks"]
+        == read(716, "turn_trace.jsonl")["blocks"]
+    )
+    block = trace["blocks"][4]
+    assert (
+        block["round_index"],
+        block["block_index"],
+        block["previous_state_id"],
+        block["warmup"],
+    ) == (1, 0, -1, True)
+    assert len(block["audio_token_ids"]) == 2 and len(block["raw_logits"]) == 5
+    assert block["candidate_prob_before_bias"] < block["candidate_prob_after_bias"]
+    assert read(0, "zh.jsonl")["first_complete_ms"] == 756
+    assert read(240, "zh.jsonl")["first_complete_ms"] == 996
+    late = read(716, "turn_trace.jsonl")
+    assert [
+        (e["kind"], e["round_index"], e["at_ms"])
+        for e in late["transitions"]
+        if e["kind"] != "candidate"
+    ] == [("cancel", 0, 1472), ("drop", 1, 1920)]
+
+
+def test_later_round_confirmation_is_not_counted_as_first_candidate():
+    from soulx_swift.turn_diagnostics import annotate_transitions
+
+    records = [
+        {
+            "kind": kind,
+            "block_index": 0,
+            "trajectory_index": idx,
+            "event_ms": 160 * idx,
+            "at_ms": at,
+        }
+        for kind, idx, at in [
+            ("candidate", 0, 200),
+            ("cancel", 0, 240),
+            ("candidate", 4, 840),
+            ("confirm", 4, 1080),
+        ]
+    ]
+    annotate_transitions(records, {}, None, None)
+    assert records[-1]["from_first_candidate"] is False
+
+
+def test_force_first_nonidle_only_overrides_initial_idle_when_allowed():
+    from soulx_swift.turns import BACKCHANNEL, IDLE, NONIDLE
+
+    idle_logits = torch.tensor([[8.0, 0.0, 0.0, 0.0, 0.0]])
+    bc_logits = torch.tensor([[0.0, 0.0, 0.0, 0.0, 8.0]])
+    first = torch.tensor([-1])
+    later = torch.tensor([IDLE])
+    assert next_states(idle_logits, first, force_first_nonidle=False).item() == IDLE
+    assert next_states(idle_logits, first, force_first_nonidle=True).item() == NONIDLE
+    assert next_states(idle_logits, later, force_first_nonidle=True).item() == IDLE
+    assert (
+        next_states(
+            idle_logits,
+            first,
+            finalize_mode="allowed",
+            idle_threshold=0.0,
+            force_first_nonidle=True,
+        ).item()
+        == NONIDLE
+    )
+    assert next_states(bc_logits, first, force_first_nonidle=True).item() == BACKCHANNEL
+    mask = torch.ones((5, 5), dtype=torch.bool)
+    mask[0, NONIDLE] = False
+    assert (
+        next_states(
+            idle_logits, first, allowed_next=mask, force_first_nonidle=True
+        ).item()
+        == IDLE
+    )
+
+
+@torch.no_grad()
+def test_cancel_while_voiced_cancels_sustained_speech_and_matches_live_vs_cached(
+    tmp_path,
+):
+    trace = []
+    stream = StateStream(
+        240,
+        hold_scope="posthoc",
+        cancel_while_voiced=True,
+        on_transition=trace.append,
+    )
+    stream.start_segment(0)
+    stream.accept_vad({"frame_end_ms": 64, "voiced": True, "start_ms": 0, "end": False})
+    # Candidate emitted mid-speech while voiced=True (no new rising edge at 200ms).
+    reported, events = stream.observe(COMPLETE, 200)
+    assert reported == 1 and not events and stream.deadline_ms is None
+    assert [(t["kind"], t["reason"], t["at_ms"]) for t in trace] == [
+        ("candidate", None, 200),
+        ("cancel", "voiced", 200),
+    ]
+    # Once voice ends, a later complete confirms normally after hold_ms.
+    stream.accept_vad(
+        {"frame_end_ms": 320, "voiced": False, "start_ms": None, "end": False}
+    )
+    stream.observe(1, 360)
+    stream.observe(COMPLETE, 520)
+    confirmed = stream.advance(760)
+    assert len(confirmed) == 1 and confirmed[0]["confirmed_ms"] == 760
+
+    # End-to-end eval summary records both new flags and supports config/fsm_5class.json.
+    row = prepared_row(tmp_path, round_end="explicit")
+    model = SoulXQwen3ForStatePrediction(tiny_config()).eval()
+    args = options(tmp_path, model)
+    args.round_end = "explicit"
+    args.hold_scope = "posthoc"
+    args.cancel_feedback = "none"
+    args.finalize_mode = "allowed"
+    args.raw_complete_threshold = 0.0
+    args.force_first_nonidle = True
+    args.cancel_while_voiced = True
+    args.event_time = "confirmed"
+    args.event_offset_ms = 0
+    args.data.write_text(
+        "\n".join(json.dumps(r) for r in (row, dict(row, id="neg", label="incomplete")))
+    )
+    run(args, native_decoder(args))
+    summary = json.loads((args.output / "summary.json").read_text())
+    assert summary["force_first_nonidle"] is True
+    assert summary["cancel_while_voiced"] is True

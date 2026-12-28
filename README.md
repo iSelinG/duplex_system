@@ -1,25 +1,19 @@
-# GLM WhisperVQ + Qwen3-0.6B 五态 woASR
+# GLM WhisperVQ + Qwen3-0.6B woASR
 
-在线推理策略工作台见 [docs/评测接口与工作台.md](docs/评测接口与工作台.md)：运行服务后打开 `/config`，可保存后处理策略、启动 Manifest 单条/批量运行、查看已有统计；外部详细评测 UI 通过 `/v1/decision` WebSocket 获取对外五态和端点事件。各策略及表格 FSM 的含义见 [docs/推理与后处理策略概览.md](docs/推理与后处理策略概览.md)。训练代码冻结边界见 [docs/训练冻结边界.md](docs/训练冻结边界.md)，已做的行为测试和未验证范围见 [docs/策略验证记录.md](docs/策略验证记录.md)。
-
-> **本目录是 v6 重构版**：推理/后处理已拆分为 `runtime/policy`（开关集中在
-> `config/turn_policy.json`），训练代码在 `swift_training/`（`training/` 为旧路径链接）；默认配置与原版 v6 逐条一致
-> （800×2 hold，1600/1600 outcomes 相同）。上游 2026-12-01 的新策略已合入，
-> 详见 [REFACTORED.md](REFACTORED.md) 与 [推理架构](docs/inference_architecture.md)。
-
+本分支支持[四态与独立话权头的训练、推理及对照实验](docs/turn_intent.md)。保留原五态数据中的 BC，由训练模板派生话权标签。五态 checkpoint 继续走原路径。
 
 主线使用 GLM-4-Voice / WhisperVQ 和 Qwen3-0.6B。每 160 ms 输入两个离散音频码，预测一个状态。准备模型时将 projector 对整个码本的输出写入 Qwen 输入 embedding 表。训练使用五类纯 CE 和 ms-swift 全参微调，支持多卡和 DeepSpeed ZeRO-2。
 
-**目录已按用途拆分**：`runtime/` 保存在线推理与后处理，`evaluation/` 保存离线评测；`soulx_swift/` 保留训练/推理共用的模型与数据契约，以及旧导入路径兼容层；训练代码在 `swift_training/`（`training/` 为旧路径链接；逻辑未改）。在线生效配置为 `config/policy/inference_policy.json`；`config/turn_policy.json` 是可提交的样例和离线入口，可用 `--turn-config` / `--preset` 注入。
-
-- [推理/后处理/评测架构与策略配置](docs/inference_architecture.md)
-- [重构计划与 S01–S37 策略全量清单](docs/refactor_plan.md)
 - [模型准备、数据转换、训练与推理评估](docs/swift_woasr.md)
 - [为什么先改数据契约，再考虑改 loss](docs/training_decisions.md)
 - [160 ms 闭环推理、确认窗与 EasyTurn 配对评测](docs/turn_inference.md)
-- [旧 runtime 对齐实验：Silero 预卷、轮次重置、raw-complete 门控与 FSM](docs/turn_inference.md#旧-runtime-对齐实验)
+- [API 五态标签训练后的推理与 hold](docs/turn_inference.md#api-五态标签)
+- [旧 runtime 对齐实验（FSM 候选概率、跨轮 hold、complete 即时收轮）](docs/turn_inference.md#旧-runtime-对齐实验)
 - [默认纯 CE 配置](config/swift_loss.json)
+- [五分类 FSM 配置（保留 nonidle -> backchannel）](config/fsm_5class.json)
 - [验证范围](VALIDATION.json)
+
+> **近期工程加固说明**：`soulx_swift/encode_glm.py` 默认校验 `WhisperVQEncoder` 的 `quantize_causal_block_size == 12`（防止直接拉取 HuggingFace 默认 `200` 导致编码失配，可通过 `--causal-block-size 0` 显式跳过）；`soulx_swift/loss.py` 的 `transition_weight` 已改为无循环纯张量向量化实现；`soulx_swift/prepare.py` 的 legacy 分支已统一复用 `audio_families` / `choose_audio_prefix`。
 
 ## Quick start
 
@@ -52,44 +46,16 @@ SOULX_LOSS_CONFIG=config/swift_loss.json DEEPSPEED=zero2 bash launch_swift.sh
 ```bash
 export CHECKPOINT=/path/to/trained/checkpoint
 python -m soulx_swift.evaluate --model "$CHECKPOINT" \
-  --data val.jsonl --output closed_loop.json --device cuda --dtype bfloat16
+  --data val.jsonl --output closed_loop.json --device cuda --dtype bfloat16 --finalize-mode argmax
 python -m soulx_swift.eval_easyturn --model "$CHECKPOINT" --data "$GLM_MANIFEST" \
   --output easyturn_glm_sweep --device cuda --dtype bfloat16 \
-  --bias 0 .75 1 1.25 1.5 1.75 2 --hold-ms 0 160 240 --draws 5000
+  --finalize-mode argmax --hold-ms 0 160 240 --draws 5000
 python -m pytest tests -q
 # 另行运行真实 CLI 集成测试，需要允许 localhost torchrun 通信：
 RUN_SWIFT_INTEGRATION=1 python -m pytest tests -q
 ```
 
-`evaluate` 在带逐块标签的验证集上输出五态召回与混淆矩阵。`eval_easyturn` 输出接话、抢话、漏判和误打断四项指标、逐录音预测及配对 bootstrap 区间。用 `soulx_swift.encode_glm` 可以直接把 EasyTurn-zh 音频包转为评测输入。主表默认按实际音频确认时刻评分，包含 hold 延迟。人声恢复撤销候选时，默认将反馈改写为 incomplete，回滚 KV 并重放已处理的后续块。`--cancel-feedback nonidle` 可切换为 nonidle。每个配置都输出候选、撤销、确认记录，以及 incomplete/backchannel 各自的误打断数。命令和输出字段见[推理与评测说明](docs/turn_inference.md)。
-
-## 单条 WAV 推理（五分类 checkpoint）
-
-`checkpoint-27759` 这类 `SoulXQwen3ForStatePrediction` 五分类权重可以直接在本仓库做闭环推理，不需要先跑 `eval_easyturn` 的 manifest 流程：
-
-```bash
-python -m soulx_swift.infer_wav \
-  --model /data/s00930307/2012_training/output/light_v1_main5class_1ep/checkpoint-27759 \
-  --wav sample.wav \
-  --bias 1.25 --hold-ms 0 \
-  --output result.json
-```
-
-- 输入必须是 16 kHz 单声道 PCM16 WAV；默认尾部补 600 ms 静音（`--trailing-ms`）。
-- 每 160 ms 输出一个五态，`--output` 写逐块状态、五类概率和 candidate/confirm/cancel 事件。
-- `--bias` 加在 complete 类 logit 上。该 checkpoint 是 1 epoch 的 v1 权重，bias 0 时几乎全程 `nonidle`；`--bias 1.25` 才能在句尾报 complete，实际使用需按数据扫参。
-- `--hold-ms`、`--cancel-feedback`、`--minimal-fsm`/`--fsm-table`、`--nonidle-min-complete-prob`、`--raw-complete-threshold` 与 `eval_easyturn` 含义一致。
-- 提码器优先从 `PYTHONPATH` 上的 `models.glm_4_voice...` 导入；没有时用 `--speech-tokenizer-root` 指向包含 `speech_tokenizer/` 的本地 runtime（默认 `/data_103/s00930307/2012_model/StreamingStateModel/runtime`）。
-
-示例（`complete_real_001.wav`，参考句尾 3.136 s）：
-
-```text
-   0       40ms  nonidle ...
-  19     3080ms  nonidle ...
-  20     3240ms  complete    reported=complete
-EVENT candidate block=20 event_ms=3240 available_ms=3400.0
-EVENT confirm   block=20 event_ms=3240 available_ms=3400.0
-```
+`evaluate` 在带逐块标签的验证集上输出五态召回与混淆矩阵。`eval_easyturn` 输出接话、抢话、漏判和误打断四项指标。上例适用于 API 标注训练的模型，每块最高分状态直接进入下一块历史，hold 只控制何时发出回复事件。去掉 `--finalize-mode argmax` 可复现默认的旧版 raw 裁决。主表按实际确认时刻评分，包含 hold 延迟。各配置分别记录候选、撤销、确认和两类负样本的误打断数。详见[推理与评测说明](docs/turn_inference.md)。
 
 ## Validation and provenance
 
