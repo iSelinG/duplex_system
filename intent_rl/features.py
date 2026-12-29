@@ -15,8 +15,19 @@ def load_model(path):
     return model.eval().requires_grad_(False).to('cuda' if torch.cuda.is_available() else 'cpu')
 
 
+def adapt_expert_bc_labels(data):
+    """仅用于两份 expert 包。将末尾 B 标记前的连续 N 还原为 BC 监督，输入不变。"""
+    labels = data['labels']
+    for i in range(4,len(labels),3):
+        if labels[i] == 4:
+            k = i-3
+            while k >= 4 and labels[k] == 1:
+                labels[k] = 4
+                k -= 3
+
+
 @torch.no_grad()
-def extract(model, rows):
+def extract(model, rows, *, expert=False):
     """保留原始网格。先对整行派生标签，再截取同一事件的两个上下文版本。"""
     layout = model.config.soulx_layout
     tokens = layout['state_token_ids']
@@ -25,6 +36,8 @@ def extract(model, rows):
     for i,(e,row) in enumerate(rows):
         a,b = e['start'],e['end']
         data = encode_sequence(row_sequence(row),layout,block_loss_mask=row.get('block_loss_mask'))
+        if expert:
+            adapt_expert_bc_labels(data)
         apply_intent_labels(data,layout,version=2)
         ids = data['input_ids']
         if b > len(ids[4::3]) or -100 in data['labels'][4::3][a-40:b]:
@@ -33,6 +46,9 @@ def extract(model, rows):
         if key in seen:
             raise ValueError('发现重复 VQ 窗口')
         seen.add(key)
+        if expert:
+            # 仅写入输出清单，供独立留出评测排除改名录音与重复窗口。
+            e = dict(e, window_sha256=key, audio_sha256=row.get('audio_sha256'))
         targets = data['intent_targets'][4::3][a:b]
         if int(e['kind']=='BI') not in targets or any(
                 v not in (-100,int(e['kind']=='BI')) for v in targets):

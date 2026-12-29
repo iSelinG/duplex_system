@@ -60,4 +60,57 @@ class TestIntent(unittest.TestCase):
                 self.assertTrue((root/'out'/m/'head-8.pt').exists(),m)
             with patch.object(sys,'argv',['export',str(root/'out/R3/head-8.pt'),str(root/'saved')]):
                 export.main()
-            self.assertTrue(torch.equal(model.state_head.weight,load_model(root/'saved').state_head.weight))
+            self.assertTrue(torch.equal(model.state_head.weight,load_model(root/'saved').state_head.weight.cpu()))
+            # 使用第二批独立录音测试第五阶段续训，共用一次微型模型构造。
+            from intent_rl.phase5 import main,DIRECT,SECOND
+            with (root/'prior').open('w') as prior,(root/'extra').open('w') as extra:
+                for line in (root/'index').read_text().splitlines():
+                    e = json.loads(line)
+                    if e['row']<10:
+                        print(json.dumps(dict(e,part=split(e['recording_id']))),file=prior)
+                    else:
+                        e['recording_id'] = next(str(j) for j in range(500,700) if split(str(j))=='train')
+                        print(json.dumps(e),file=extra)
+            with patch.object(sys,'argv',['phase5','--root',tmp,'--model',str(root/'base'),
+                    '--prior',str(root/'prior'),'--index',str(root/'extra'),'--out',str(root/'p5'),
+                    '--steps','4','--dev','1']):
+                main()
+            for name in DIRECT+list(SECOND):
+                self.assertTrue((root/'p5'/name/'head-4.pt').exists(),name)
+            a = torch.load(root/'p5/S1/head-4.pt',weights_only=True)
+            b = torch.load(root/'p5/P2/head-0.pt',weights_only=True)
+            self.assertTrue(all(torch.equal(a[k],b[k]) for k in a))
+            self.assertEqual(len((root/'p5/summary.csv').read_text().splitlines()),95)
+
+            from intent_rl.holdout import main as check
+            with (root/'test').open('w') as f:
+                for src in (0,1):
+                    path = root/FILES[src]
+                    for i,line in enumerate(path.read_text().splitlines()[:2]):
+                        sid = next(str(j) for j in range(1000+src*400+i*200,1200+src*400+i*200)
+                                   if split(str(j))=='test')
+                        with path.open('a') as stream:
+                            print(line.replace('audio_1|>', 'audio_39|>'), file=stream)
+                        print(json.dumps(dict(recording_id=sid,src=src,row=18+i,kind='BI' if i else 'BC',
+                                              start=40,end=42,continuous=True,agent_speaking=True)),file=f)
+            with patch.object(sys,'argv',['holdout','--run',str(root/'p5'),'--index',str(root/'test'),
+                                         '--out',str(root/'eval'),'--per-cell','1','--heads','B4/0','S1/4']):
+                check()
+            self.assertEqual(len((root/'eval/summary.csv').read_text().splitlines()),5)
+
+    def test_decay(self):
+        """核对时间单位、漏判成本、概率归一与 expert 标记转换。"""
+        from intent_rl.decay import curve,objective
+        from intent_rl.features import adapt_expert_bc_labels
+        import math
+        self.assertAlmostEqual(curve(2,800),.55)
+        self.assertAlmostEqual(curve(4,800),math.exp(-1))
+        self.assertEqual(curve(1,1500),.5)
+        for i in range(7):
+            self.assertGreaterEqual(curve(i,320),curve(i,640))
+        z = torch.zeros(2,requires_grad=True)
+        self.assertAlmostEqual(objective(z,[0,480],False,'W',1,{}).item(),-.375)
+        labels = [-100]*17
+        labels[4::3] = [0,1,1,4,0]
+        adapt_expert_bc_labels({'labels':labels})
+        self.assertEqual(labels[4::3],[0,4,4,4,0])
