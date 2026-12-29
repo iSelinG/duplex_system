@@ -27,7 +27,7 @@ def adapt_expert_bc_labels(data):
 
 
 @torch.no_grad()
-def extract(model, rows, *, expert=False):
+def extract(model, rows, *, expert=False, lengths=(5,40), live=False, supervised=False, quiet=False):
     """保留原始网格。先对整行派生标签，再截取同一事件的两个上下文版本。"""
     layout = model.config.soulx_layout
     tokens = layout['state_token_ids']
@@ -54,9 +54,16 @@ def extract(model, rows, *, expert=False):
                 v not in (-100,int(e['kind']=='BI')) for v in targets):
             raise ValueError(f'话权标签缺失或冲突，请检查事件边界 {e}')
         item = dict(event=e, target=torch.tensor(targets), state=torch.tensor(data['labels'][4::3][a:b]))
-        for length in (5,40):
+        for length in lengths:
             x = torch.tensor([ids[:2]+ids[2+3*(a-length):2+3*b]],device=model.device)
-            teacher = model.model(input_ids=x,use_cache=False).last_hidden_state[0,3::3][length:]
+            # 部分解冻时重新构图。离散历史不求导，固定预测后再做一次可导回放。
+            if live:
+                replay = x.clone()
+            if supervised:
+                with torch.set_grad_enabled(live):
+                    teacher = model.model(input_ids=x,use_cache=False).last_hidden_state[0,3::3][length:]
+                    item[length] = dict(teacher=teacher.cpu())
+                continue
             # 预热只使用历史音频和四态贪心预测。事件中始终沿等待分支回放。
             cache = None
             features, positions = [], []
@@ -73,8 +80,14 @@ def extract(model, rows, *, expert=False):
                     if pred == 2:
                         pred = 0  # 尚未取得话权的 C 被拒绝后回灌 idle
                 prev = x.new_tensor([[tokens[pred]]])
-            item[length] = dict(teacher=teacher.cpu(),roll=torch.stack(features).cpu(),pos=positions)
+                if live:
+                    replay[0,4+3*j] = tokens[pred]
+            with torch.set_grad_enabled(live):
+                teacher = model.model(input_ids=x,use_cache=False).last_hidden_state[0,3::3][length:]
+                roll = (model.model(input_ids=replay,use_cache=False).last_hidden_state[0,3::3][length:]
+                        if live else torch.stack(features))
+                item[length] = dict(teacher=teacher.cpu(),roll=roll.cpu(),pos=positions)
         bank.append(item)
-        if i%20 == 0:
+        if not quiet and i%20 == 0:
             print('已缓存事件',i+1,flush=True)
     return bank

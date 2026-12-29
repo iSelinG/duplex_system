@@ -82,6 +82,28 @@ class TestIntent(unittest.TestCase):
             self.assertTrue(all(torch.equal(a[k],b[k]) for k in a))
             self.assertEqual(len((root/'p5/summary.csv').read_text().splitlines()),95)
 
+            # 第六阶段逐参数检查冻结范围及主干增量的导出，复用同一个合成语料。
+            from intent_rl import phase6
+            for depth,method in [(0,'S1'),(1,'S1'),(1,'G4')]:
+                folder = root/f'p6-{depth}-{method}'
+                with patch.object(sys,'argv',['phase6','--root',tmp,'--model',str(root/'base'),
+                        '--prior',str(root/'prior'),'--out',str(folder),'--method',method,
+                        '--depth',str(depth),'--epochs','2','--steps','4','--dev','1',
+                        '--index',str(root/'extra'),'--extra','1']):
+                    phase6.main()
+                self.assertEqual((folder/'DONE').read_text(),'10')
+                records = [json.loads(line) for line in (folder/'summary.jsonl').read_text().splitlines()]
+                self.assertEqual(len(records),6)
+                self.assertTrue(all(r['success_200ms']<=r['success_600ms']<=r['bi_success'] for r in records))
+                saved = folder/'exported'
+                with patch.object(sys,'argv',['phase6','--export',str(folder/'delta-10.pt'),'--out',str(saved)]):
+                    phase6.main()
+                result = load_model(saved).cpu()
+                changed = [k for k,v in model.named_parameters() if not torch.equal(v,result.state_dict()[k])]
+                self.assertIn('intent_head.weight',changed)
+                self.assertEqual(any(k.startswith('model.layers.') for k in changed),bool(depth))
+                self.assertTrue(all(k.startswith(('intent_head.','model.layers.0.')) for k in changed))
+
             from intent_rl.holdout import main as check
             with (root/'test').open('w') as f:
                 for src in (0,1):
@@ -97,6 +119,22 @@ class TestIntent(unittest.TestCase):
                                          '--out',str(root/'eval'),'--per-cell','1','--heads','B4/0','S1/4']):
                 check()
             self.assertEqual(len((root/'eval/summary.csv').read_text().splitlines()),5)
+
+    def test_depth(self):
+        """两层解冻不影响底层、嵌入、末端归一化和四态头。"""
+        from intent_rl.phase6 import configure
+        cfg = Qwen3Config(vocab_size=64,hidden_size=16,intermediate_size=32,
+                          num_hidden_layers=3,num_attention_heads=2,num_key_value_heads=2,
+                          head_dim=8,tie_word_embeddings=False)
+        cfg.soulx_intent = dict(version=2,loss_weight=1.)
+        cfg.soulx_layout = dict(header_token_ids=[1,2],state_token_ids=[3,4,5,6,7],codebook_size=40,audio_token_ids=list(range(10,50)))
+        m = SoulXQwen3ForStatePrediction(cfg)
+        keys = configure(m,2)
+        self.assertTrue(all(k.startswith(('intent_head.','model.layers.1.','model.layers.2.')) for k in keys))
+        for i in (1,2):
+            self.assertTrue(any(k.startswith(f'model.layers.{i}.') for k in keys))
+        with self.assertRaises(ValueError):
+            configure(m,3)
 
     def test_decay(self):
         """核对时间单位、漏判成本、概率归一与 expert 标记转换。"""

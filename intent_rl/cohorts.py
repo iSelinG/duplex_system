@@ -34,7 +34,7 @@ def choose(args):
     chosen = {}
     parts = [('train',args.steps),('dev',args.dev)]
     if args.index:
-        parts.append(('next',args.steps))
+        parts.append(('next',getattr(args,'extra',args.steps)))
     for part,n in parts:
         if not n:
             continue
