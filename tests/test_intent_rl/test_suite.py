@@ -112,6 +112,17 @@ class TestIntent(unittest.TestCase):
             self.assertTrue((root/'seven/S1-8/head-4.pt').exists())
             self.assertTrue((root/'seven/G4-16/matched.jsonl').exists())
 
+            # 只保存增量头，再用另一个输出目录独立评测。
+            common = ['phase7','--root',tmp,'--model',str(root/'base'),'--prior',str(root/'prior')]
+            with patch.object(sys,'argv',common+['--out',str(root/'train7'),'--train-only',
+                    '--steps','4','--dev','1','--sizes','8','--updates','4','--methods','S1']):
+                seventh()
+            self.assertFalse((root/'train7/S1-8/summary.jsonl').exists())
+            with patch.object(sys,'argv',common+['--out',str(root/'eval7'),'--evaluate-run',str(root/'train7')]):
+                seventh()
+            self.assertEqual((root/'eval7/S1-8/matched.jsonl').read_text(),
+                             (root/'seven/S1-8/matched.jsonl').read_text())
+
             from intent_rl.report7 import collect
             self.assertTrue(all(r['safe_delta_pp']==0 for r in collect(root/'seven') if r['method']=='S1'))
 

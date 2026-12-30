@@ -23,7 +23,7 @@ def paired(path,ref):
 
 
 def collect(root):
-    """输出固定单块门控下的全部检查点；匹配策略结果另存 matched.jsonl。"""
+    """输出固定单块门控下的全部检查点；matched.jsonl 同样固定单块确认。"""
     seed = json.loads((root/'config.json').read_text())['seed']
     def records(folder):
         return {(r['step'],r['blocks']):r for r in

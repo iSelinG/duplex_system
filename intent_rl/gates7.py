@@ -2,42 +2,13 @@
 import math
 import torch
 from .policy import sample_loss
-
-
-def gate(age, level):
-    """0 中断连续计数，1 要三块，2 要两块，3 当块确认。"""
-    if not level:
-        return 0, False
-    return min(2,age+1), age+level >= 3
-
-
-def trigger(scores, positions, threshold=.8, mode='1', wait=0):
-    """硬门控。候选等待期内失去资格则撤销；到期时间必须落在观测窗内。"""
-    eligible = set(positions)
-    age, deadline = 0, None
-    for j,p in enumerate(scores):
-        now = 160*j
-        if deadline is not None and deadline < now:
-            return deadline
-        if mode=='dyn':
-            level = sum(p>=t for t in (.6,.8,.95))
-        else:
-            level = 4-int(mode) if p>=threshold else 0
-        if j not in eligible:
-            level = 0
-        age,hit = gate(age,level)
-        if not level:
-            deadline = None
-        if hit and deadline is None:
-            deadline = now+wait
-        if deadline == now:
-            return deadline
-    return None
+from soulx_swift.policy.config import CUTS, THRESHOLD
+from soulx_swift.policy.replay import trigger  # 兼容原导入
 
 
 def first_distribution(z,pos,dynamic):
     """对尚未触发的连续长度 0/1/2 递推概率，末项是整窗漏判。"""
-    cuts = (.6,.8,.95) if dynamic else (.8,)
+    cuts = CUTS if dynamic else (THRESHOLD,)
     # 对原始 logit 加单位 Logistic 扰动，跨越不同阈值的概率单调递减。
     q = torch.sigmoid(z[:,None]-z.new_tensor([math.log(t/(1-t)) for t in cuts]))
     alive = z.new_tensor([1.,0.,0.])

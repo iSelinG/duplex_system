@@ -42,6 +42,7 @@ def decode_rounds(
     cancel_while_voiced=False,
     intent_trace=None,
     barge_in_threshold=None,
+    confirmation_mode="1",
     barge_in_trace=None,
 ):
     """load_blocks(origin_ms) supplies pairs and their recording-absolute input times."""
@@ -68,6 +69,7 @@ def decode_rounds(
         reset_on_candidate=reset_on_candidate,
         cancel_while_voiced=cancel_while_voiced,
         barge_in_threshold=barge_in_threshold,
+        confirmation_mode=confirmation_mode,
         on_transition=lambda item: transitions.append(tagged(item)),
     )
     blocks, times = [], []

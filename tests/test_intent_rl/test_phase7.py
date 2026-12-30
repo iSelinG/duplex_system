@@ -42,3 +42,25 @@ class TestSeven(unittest.TestCase):
         self.assertEqual(stability([r]*3),'证据不足')
         self.assertEqual(stability([r]*4),'开发指标与监督损失趋稳')
         self.assertEqual(stability([r]*3+[dict(r,bc_safe=.8)]),'仍有变化或退化')
+
+    def test_live_parity(self):
+        """流式与离线在首次取得话权前使用相同输入，覆盖断点、阈值和重置。"""
+        from soulx_swift.policy.core import IntentGate
+        from itertools import product
+        for mode in ('1','2','3','dyn'):
+            gate = IntentGate({'version':2}, .8, .8, mode=mode)
+            for scores in product((.32,.6,.8,.95),repeat=3):
+                for states in ((1,2,3),(1,0,1)):
+                    gate.reset()
+                    observed = None
+                    for j,(state,p) in enumerate(zip(states,scores)):
+                        gate._step(state,p,live=True)
+                        if gate.triggered:
+                            observed = j*160
+                            break
+                    expected = trigger(scores,[i for i,s in enumerate(states) if s],mode=mode)
+                    self.assertEqual(observed,expected)
+        gate.reset()
+        gate._step(1,.86,live=False)
+        gate._step(1,.86,live=True)
+        self.assertFalse(gate.triggered)

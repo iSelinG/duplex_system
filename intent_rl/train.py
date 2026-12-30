@@ -62,7 +62,7 @@ def norm(loss,head):
         loss,tuple(head.parameters()),retain_graph=True)]).norm().item()
 
 
-def evaluate(head,dev,length,offset):
+def evaluate(head,dev,length,offset,*,shared_policy=False):
     """事件开始时未持权。硬阈值首次命中，未命中也保留在统计分母中。"""
     import torch
     start = time.monotonic()
@@ -71,7 +71,12 @@ def evaluate(head,dev,length,offset):
         for x in dev:
             f = x[length]
             z = head(f['roll']).flatten()
-            hit = next((j for j in f['pos'] if z[j]>=offset),None)
+            if shared_policy:
+                from soulx_swift.policy.replay import trigger
+                ms = trigger(z.sigmoid().tolist(),f['pos'])
+                hit = None if ms is None else ms//160
+            else:
+                hit = next((j for j in f['pos'] if z[j]>=offset),None)
             d = None if hit is None else delay(x,hit)
             if x['event']['kind']=='BC':
                 bc.append(hit is None)

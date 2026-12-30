@@ -75,6 +75,7 @@ class TurnOptions:
     cancel_while_voiced: bool = False
     accept_intent_threshold: float | None = None
     barge_in_threshold: float | None = None
+    confirmation_mode: str = "1"
 
     @classmethod
     def from_args(cls, args):
@@ -318,6 +319,7 @@ class NativeDecoder:
             cancel_while_voiced=policy.cancel_while_voiced,
             intent_trace=intent_trace,
             barge_in_threshold=policy.barge_in_threshold,
+            confirmation_mode=policy.confirmation_mode,
             barge_in_trace=barge_in_trace,
         )
         if not steps:
@@ -1056,6 +1058,7 @@ def write_sweep(args, decode, outdir):
         report["accept_intent_threshold"] = policy.accept_intent_threshold
         report["state_order"] = STATES[:num_states]
         if policy.barge_in_threshold is not None:
+            report["confirmation_mode"] = policy.confirmation_mode
             report["barge_in_threshold"] = policy.barge_in_threshold
     if not score:
         report["miss_breakdown"] = {
@@ -1092,6 +1095,7 @@ def main(decoder_factory=native_decoder):
         type=float,
         help="Intent needed to acquire on complete. V2 accepts an already held turn regardless of the current score.",
     )
+    parser.add_argument("--confirmation-mode", choices=("1","2","3","dyn"), default="1")
     parser.add_argument(
         "--barge-in-threshold",
         type=float,

@@ -1,20 +1,17 @@
 """第七阶段：冻结主干、嵌套小样本、等步数比较和独立策略校准。"""
 import argparse
-import copy
 import json
 import math
 import random
 from pathlib import Path
-from statistics import mean
 
 import torch
 
 from .cohorts import choose
 from .features import extract, load_model
-from .gates7 import trigger
-from .phase5 import calibrate, update
-from .phase6 import assess, write
-from .train import schedule, delay
+from .evaluation7 import calibrate_policies, evaluate_run, stability, sweep
+from .trainer7 import fit
+from .phase6 import write
 
 METHODS = ('S1','G4','G4bal','W4bal','R2','R3','R4')
 
@@ -44,83 +41,6 @@ def subset(bank,n,seed,quality):
     return sorted(picked,key=lambda x:(x['event']['src'],x['event']['row']))
 
 
-def stability(rows):
-    """固定开发集最近四个评测点的操作性标准，不把单点稳定称为数学收敛。"""
-    last = rows[-4:]
-    if len(last)<4 or any(not r['latency_ms'] for r in last):
-        return '证据不足'
-    def span(values):
-        return max(values)-min(values)
-    flat = all(span([r[k] for r in last])<=.0250001 for k in ('bc_safe','bi_success','success_600ms'))
-    flat &= all(span([r['latency_ms'][i] for r in last])<=80 for i in (0,1))
-    losses = [r['intent_bce'] for r in last]
-    if flat and span(losses)<=.02*max(mean(losses),1e-9):
-        return '开发指标与监督损失趋稳'
-    return '仅业务指标趋稳' if flat else '仍有变化或退化'
-
-
-def fit(model,bank,dev,n,method,args):
-    """每个实验重置初始头和优化器，80、160 步来自同一条连续训练轨迹。"""
-    folder = Path(args.out)/f'{method}-{4*n}'
-    folder.mkdir()
-    head = copy.deepcopy(model.intent_head).cpu().requires_grad_(True)
-    state = copy.deepcopy(model.state_head).cpu()
-    opt = torch.optim.AdamW(head.parameters(),lr=args.lr,weight_decay=0)
-    batches = schedule(bank,args.seed)
-    coeff = calibrate(method,head,state,batches,args)
-    if coeff is None:
-        (folder/'SKIPPED').write_text('事件标定梯度不足')
-        return
-    torch.manual_seed(args.seed)
-    with (folder/'log.jsonl').open('w') as log:
-        for step in range(args.updates+1):
-            if step:
-                if (step-1)%n==0:
-                    batches = schedule(bank,args.seed+(step-1)//n)
-                row = update(head,state,batches[(step-1)%n],method,args,opt,coeff,step)
-                row['epoch'] = step/n
-                print(json.dumps(row,allow_nan=False),file=log,flush=True)
-            if step%20==0 or step==args.updates:
-                torch.save(head.state_dict(),folder/f'head-{step}.pt')
-                assess(head,state,dev,folder,step,args)
-                mode = {'R2':'2','R3':'dyn','R4':'dyn'}.get(method,'1')
-                with (folder/'matched.jsonl').open('a') as f:
-                    for h in (5,40):
-                        metrics = next(sweep(head,dev,h,(mode,.8,0)))
-                        print(json.dumps(dict(step=step,**metrics)),file=f)
-    rows = [json.loads(l) for l in (folder/'summary.jsonl').read_text().splitlines()]
-    write(folder/'trend.json',{str(h):{str(r['step']):stability(
-        [s for s in rows if s['blocks']==h and s['step']<=r['step']])
-        for r in rows if r['blocks']==h and r['step'] in (80,args.updates)} for h in (5,40)})
-
-
-@torch.no_grad()
-def sweep(head,bank,length,only=None):
-    """同一批固定等待轨迹回放所有策略。漏检、晚到均计入限时成功率分母。"""
-    records = [(x['event']['kind'],delay(x,0),head(x[length]['roll']).flatten().sigmoid().tolist(),
-                x[length]['pos']) for x in bank]
-    for mode in ('1','2','3','dyn'):
-        for threshold in ([.8] if mode=='dyn' else [i/100 for i in range(30,96,5)]):
-            for wait in (0,80,160,240):
-                if only and (mode,threshold,wait)!=only:
-                    continue
-                safe,total,times,n = 0,0,[],0
-                for kind,start,probs,pos in records:
-                    hit = trigger(probs,pos,threshold,mode,wait)
-                    if kind=='BC':
-                        total += 1
-                        safe += hit is None
-                    else:
-                        n += 1
-                        if hit is not None:
-                            times.append(start+hit)
-                quantiles = torch.tensor(times,dtype=torch.float).quantile(torch.tensor([.5,.9])).tolist() if times else [None,None]
-                yield dict(blocks=length,mode=mode,threshold=threshold,wait_ms=wait,bc_n=total,bi_n=n,
-                           bc_safe=safe/total,bi_success=len(times)/n,p50=quantiles[0],p90=quantiles[1],
-                           mean_ms=mean(times) if times else None,
-                           **{f'success_{d}ms':sum(t<=d for t in times)/n for d in (200,400,600,800)})
-
-
 def main():
     """只接受第四阶段训练和开发清单，策略搜索使用独立的校准事件清单。"""
     p = argparse.ArgumentParser()
@@ -133,7 +53,18 @@ def main():
     p.add_argument('--heads',nargs='+',type=Path)
     for k,v in dict(seed=42,updates=160,steps=80,dev=20,lr=.0001).items():
         p.add_argument('--'+k,type=type(v),default=v)
+    group = p.add_mutually_exclusive_group()
+    group.add_argument('--train-only',action='store_true')
+    group.add_argument('--evaluate-run',type=Path)
     a = p.parse_args()
+    if a.calibration and (a.train_only or a.evaluate_run):
+        p.error('校准、训练和重评不能同时指定')
+    if a.evaluate_run:
+        previous = json.loads((a.evaluate_run/'config.json').read_text())
+        if Path(previous['model']).resolve()!=Path(a.model).resolve():
+            p.error('重评基座与训练基座不一致')
+        for key in ('steps','dev','updates','seed','sizes','methods'):
+            setattr(a,key,previous[key])
     if min(a.steps,a.dev,a.updates,a.lr)<=0 or any(n<4 or n%4 or n>4*a.steps for n in a.sizes):
         p.error('事件数应为4的倍数且不超过基础池')
     if bool(a.heads)!=bool(a.calibration):
@@ -150,36 +81,20 @@ def main():
     write(folder/'config.json',json.loads(json.dumps(vars(a),default=str)))
     prior = list(choose(a))
     if a.calibration:
-        events = [json.loads(l) for l in Path(a.calibration).read_text().splitlines()]
-        if not events or len(events)%4 or any(e['part']!='dev' for e in events):
-            p.error('校准清单必须是四格均衡的 dev 格式')
-        joined = folder/'joined.jsonl'
-        joined.write_text(''.join(json.dumps(dict(e,part='train'))+'\n' for e,_ in prior)+Path(a.calibration).read_text())
-        a.prior,a.steps,a.dev = str(joined),a.steps+a.dev,len(events)//4
-        rows = [pair for pair in choose(a) if pair[0]['part']=='dev']
-        cal = extract(model,rows,expert=True,lengths=(5,10,20,40))
-        head = copy.deepcopy(model.intent_head).cpu()
-        reference = {}
-        with (folder/'sweep.jsonl').open('w') as f:
-            for path in [None]+a.heads:
-                if path:
-                    head.load_state_dict(torch.load(path,weights_only=True,map_location='cpu'))
-                for h in (5,10,20,40):
-                    candidates = list(sweep(head,cal,h))
-                    for r in candidates:
-                        print(json.dumps(dict(head=str(path or 'B4'),**r)),file=f)
-                    base = next(r for r in candidates if r['mode']=='1' and r['threshold']==.8 and r['wait_ms']==0)
-                    if path is None:
-                        reference[h] = base
-                    ref = reference[h]
-                    valid = [r for r in candidates if r['success_600ms']>=ref['success_600ms']
-                             and r['bi_success']>=ref['bi_success'] and r['p50'] is not None
-                             and ref['p50'] is not None and r['p50']<=ref['p50'] and r['p90']<=ref['p90']]
-                    best = min(valid,key=lambda r:(-r['bc_safe'],-r['success_600ms'],r['p90'],r['p50'])) if valid else None
-                    with (folder/'selected.jsonl').open('a') as dst:
-                        print(json.dumps(dict(head=str(path or 'B4'),blocks=h,selected=best)),file=dst)
+        calibrate_policies(model,prior,folder,a)
         return
-    bank = extract(model,prior,expert=True)
+    events = [e for e,_ in prior]
+    if a.evaluate_run:
+        if events != json.loads((a.evaluate_run/'prior.json').read_text()):
+            p.error('重评事件与训练清单不一致')
+        dev = extract(model,[pair for pair in prior if pair[0]['part']=='dev'],expert=True)
+        evaluate_run(model,dev,a.evaluate_run,folder,a)
+        (folder/'DONE').write_text('重评完成')
+        return
+    write(folder/'prior.json',events)
+    # 纯训练不提取开发集特征，也不需要长历史回放。
+    inputs = [pair for pair in prior if pair[0]['part']=='train'] if a.train_only else prior
+    bank = extract(model,inputs,expert=True,lengths=(5,) if a.train_only else (5,40))
     train = [x for x in bank if x['event']['part']=='train']
     dev = [x for x in bank if x['event']['part']=='dev']
     quality = None
@@ -190,10 +105,12 @@ def main():
             raise ValueError('审核评分重复、为空或非有限')
     for size in a.sizes:
         batch = subset(train,size//4,42,quality)
-        write(folder/f'events-{size}.json',[x['event'] for x in batch+dev])
+        write(folder/f'events-{size}.json',[x['event'] for x in batch]+[e for e in events if e['part']=='dev'])
         for method in a.methods:
-            fit(model,batch,dev,size//4,method,a)
-    (folder/'DONE').write_text('检查各组 SKIPPED 和 trend.json')
+            fit(model,batch,size//4,method,a)
+    if not a.train_only:
+        evaluate_run(model,dev,folder,folder,a)
+    (folder/'DONE').write_text('检查各组 SKIPPED 及评测状态')
 
 
 if __name__=='__main__':

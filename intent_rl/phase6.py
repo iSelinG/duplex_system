@@ -48,11 +48,11 @@ def restore(path):
     return model.requires_grad_(False)
 
 
-def assess(head, state, dev, folder, step, args):
+def assess(head, state, dev, folder, step, args, *, shared_policy=False):
     """两种前缀各自统计全部插话作分母的限时成功率，另保留原事件成功率。"""
     with torch.no_grad():
         for length in (5,40):
-            metrics, rows = evaluate(head, dev, length, args.offset)
+            metrics, rows = evaluate(head, dev, length, args.offset, shared_policy=shared_policy)
             for limit in (200,400,600,800):
                 hits = sum(r['event']['kind']=='BI' and r['delay_ms'] is not None
                            and r['delay_ms'] <= limit for r in rows)
