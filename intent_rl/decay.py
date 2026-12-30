@@ -53,12 +53,16 @@ def loss_parts(head, state, batch, method, args):
         if kind == 'BI' and method in ('S3','S4'):
             w += 2*w.new_tensor([curve(2 if method=='S3' else 4, delay(x,j)) for j in range(len(y))])
         weights.append(w[valid])
-        if family in ('G','W'):
+        if family in ('G','W','R'):
             pos = f['pos']
             z = head(f['roll']).flatten()[pos]-args.offset
             times = [delay(x,j) for j in pos]
             trace = dict(event=x['event'],positions=pos,delays=times)
-            aux[kind].append(objective(z,times,kind=='BC',family,idx,trace))
+            if family == 'R':
+                from .gates7 import gated_loss
+                aux[kind].append(gated_loss(z+args.offset,pos,times,kind=='BC',method,trace))
+            else:
+                aux[kind].append(objective(z,times,kind=='BC',family,idx,trace))
             traces.append(trace)
     count = sum(len(x['state']) for x in batch)
     w = torch.cat(weights)

@@ -104,6 +104,17 @@ class TestIntent(unittest.TestCase):
                 self.assertEqual(any(k.startswith('model.layers.') for k in changed),bool(depth))
                 self.assertTrue(all(k.startswith(('intent_head.','model.layers.0.')) for k in changed))
 
+            from intent_rl.phase7 import main as seventh
+            with patch.object(sys,'argv',['phase7','--root',tmp,'--model',str(root/'base'),
+                    '--prior',str(root/'prior'),'--out',str(root/'seven'),'--steps','4',
+                    '--dev','1','--sizes','8','16','--updates','4','--methods','S1','G4','R3']):
+                seventh()
+            self.assertTrue((root/'seven/S1-8/head-4.pt').exists())
+            self.assertTrue((root/'seven/G4-16/matched.jsonl').exists())
+
+            from intent_rl.report7 import collect
+            self.assertTrue(all(r['safe_delta_pp']==0 for r in collect(root/'seven') if r['method']=='S1'))
+
             from intent_rl.holdout import main as check
             with (root/'test').open('w') as f:
                 for src in (0,1):
@@ -115,6 +126,15 @@ class TestIntent(unittest.TestCase):
                             print(line.replace('audio_1|>', 'audio_39|>'), file=stream)
                         print(json.dumps(dict(recording_id=sid,src=src,row=18+i,kind='BI' if i else 'BC',
                                               start=40,end=42,continuous=True,agent_speaking=True)),file=f)
+            cal = root/'cal'
+            cal.write_text(''.join(json.dumps(dict(json.loads(l),part='dev'))+'\n'
+                                   for l in (root/'test').read_text().splitlines()))
+            with patch.object(sys,'argv',['phase7','--root',tmp,'--model',str(root/'base'),
+                    '--prior',str(root/'prior'),'--out',str(root/'calrun'),'--steps','4',
+                    '--dev','1','--sizes','16','--calibration',str(cal),
+                    '--heads',str(root/'seven/S1-8/head-4.pt')]):
+                seventh()
+            self.assertEqual(len((root/'calrun/selected.jsonl').read_text().splitlines()),8)
             with patch.object(sys,'argv',['holdout','--run',str(root/'p5'),'--index',str(root/'test'),
                                          '--out',str(root/'eval'),'--per-cell','1','--heads','B4/0','S1/4']):
                 check()
