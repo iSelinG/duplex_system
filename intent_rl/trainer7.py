@@ -9,7 +9,7 @@ from .phase5 import calibrate, update
 from .train import schedule
 
 
-def fit(model,bank,n,method,args,*,lr_schedule=None):
+def fit(model,bank,n,method,args,*,lr_schedule=None,bc_scale=1.0):
     """每个实验重置初始头和优化器，检查点来自同一条连续训练轨迹。"""
     folder = Path(args.out)/f'{method}-{4*n}'
     folder.mkdir()
@@ -21,6 +21,9 @@ def fit(model,bank,n,method,args,*,lr_schedule=None):
     if coeff is None:
         (folder/'SKIPPED').write_text('事件标定梯度不足')
         return None
+    # 第九阶段只调附和系数，保持插话与监督系数不变。默认保留历史行为。
+    if bc_scale != 1.0:
+        coeff = (min(1.0, coeff[0] * bc_scale), coeff[1])
     torch.manual_seed(args.seed)
     with (folder/'log.jsonl').open('w') as log:
         for step in range(args.updates+1):
