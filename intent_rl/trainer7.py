@@ -9,8 +9,8 @@ from .phase5 import calibrate, update
 from .train import schedule
 
 
-def fit(model,bank,n,method,args):
-    """每个实验重置初始头和优化器，80、160 步来自同一条连续训练轨迹。"""
+def fit(model,bank,n,method,args,*,lr_schedule=None):
+    """每个实验重置初始头和优化器，检查点来自同一条连续训练轨迹。"""
     folder = Path(args.out)/f'{method}-{4*n}'
     folder.mkdir()
     head = copy.deepcopy(model.intent_head).cpu().requires_grad_(True)
@@ -27,9 +27,11 @@ def fit(model,bank,n,method,args):
             if step:
                 if (step-1)%n==0:
                     batches = schedule(bank,args.seed+(step-1)//n)
+                if lr_schedule is not None:
+                    args.lr = lr_schedule(args.profile,step)
                 row = update(head,state,batches[(step-1)%n],method,args,opt,coeff,step)
                 row['epoch'] = step/n
                 print(json.dumps(row,allow_nan=False),file=log,flush=True)
-            if step%20==0 or step==args.updates:
+            if step%getattr(args,"save_every",20)==0 or step==args.updates:
                 torch.save(head.state_dict(),folder/f'head-{step}.pt')
     return folder
