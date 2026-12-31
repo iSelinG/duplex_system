@@ -104,6 +104,29 @@ class TestIntent(unittest.TestCase):
                 self.assertEqual(any(k.startswith('model.layers.') for k in changed),bool(depth))
                 self.assertTrue(all(k.startswith(('intent_head.','model.layers.0.')) for k in changed))
 
+            # 用四格小清单检查主干保护训练、增量导出和冻结参数。
+            from intent_rl import backbone9
+            from argparse import Namespace
+            for scope,depth in [('norm',1),('mlp',1),('last',1)]:
+                dst = root/('scope-'+scope)
+                args = Namespace(root=tmp,model=str(root/'base'),prior=str(root/'prior'),
+                    out=str(dst),method='W4bal',depth=depth,scope=scope,protect=1.,
+                    epochs=1,steps=4,dev=1,index=None,extra=0,threshold=.8,seed=42,
+                    lr=.0001,backbone_lr=1e-5,interval=4,updates=2)
+                backbone9.run(args)
+                saved = phase6.restore(dst/'delta-2.pt').cpu()
+                self.assertEqual((dst/'DONE').read_text(),'2')
+                self.assertFalse((dst/'summary.jsonl').exists())
+                logs = [json.loads(l) for l in (dst/'log.jsonl').read_text().splitlines()]
+                self.assertTrue(all('state_kl' in l and l['backbone_grad']>0 for l in logs))
+                self.assertTrue(torch.equal(saved.state_head.weight, model.state_head.weight))
+                self.assertTrue(torch.equal(saved.model.embed_tokens.weight, model.model.embed_tokens.weight))
+                changed = [k for k,v in model.named_parameters()
+                           if k.startswith('model.layers.') and not torch.equal(v,saved.state_dict()[k])]
+                self.assertTrue(changed)
+                if scope!='last':
+                    self.assertTrue(all(scope in k for k in changed))
+
             from intent_rl.phase7 import main as seventh
             with patch.object(sys,'argv',['phase7','--root',tmp,'--model',str(root/'base'),
                     '--prior',str(root/'prior'),'--out',str(root/'seven'),'--steps','4',
@@ -160,6 +183,9 @@ class TestIntent(unittest.TestCase):
         cfg.soulx_intent = dict(version=2,loss_weight=1.)
         cfg.soulx_layout = dict(header_token_ids=[1,2],state_token_ids=[3,4,5,6,7],codebook_size=40,audio_token_ids=list(range(10,50)))
         m = SoulXQwen3ForStatePrediction(cfg)
+        from intent_rl.protect9 import select
+        self.assertEqual(set(select(m,'last2')),set(configure(m,2)))
+        self.assertEqual(len(select(m,'head')),2)
         keys = configure(m,2)
         self.assertTrue(all(k.startswith(('intent_head.','model.layers.1.','model.layers.2.')) for k in keys))
         for i in (1,2):

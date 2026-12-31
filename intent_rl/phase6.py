@@ -36,7 +36,11 @@ def restore(path):
     """严格校验增量键名，导出时一并恢复主干和话权头。"""
     cfg = json.loads(path.parent.joinpath('config.json').read_text())
     model = load_model(cfg['model'])
-    params = configure(model, cfg['depth'])
+    if 'scope' in cfg:
+        from .protect9 import select
+        params = select(model, cfg['scope'])
+    else:
+        params = configure(model, cfg['depth'])
     delta = torch.load(path, map_location='cpu', weights_only=True)
     if delta.keys() != params.keys():
         raise ValueError('不完整的第六阶段权重')
@@ -87,7 +91,12 @@ def run(args):
     model = load_model(args.model)
     args.intent_weight = model.config.soulx_intent['loss_weight']
     args.offset = math.log(args.threshold/(1-args.threshold))
-    configure(model,args.depth)
+    training_only = hasattr(args,'scope')
+    if training_only:
+        from .protect9 import select, reference, preservation
+        select(model,args.scope)
+    else:
+        configure(model,args.depth)
     # 复用第五阶段 CPU 话权损失和采样随机流。跨设备拷贝保留主干梯度。
     head = model.intent_head.cpu()
     state = copy.deepcopy(model.state_head).cpu()
@@ -100,13 +109,17 @@ def run(args):
     write(folder/'config.json',dict(**vars(args),trainable=list(params),
           count=sum(p.numel() for p in params.values())))
     rows = list(choose(args))
+    if training_only:
+        rows = [r for r in rows if r[0]['part']=='train']
     start = time.monotonic()
-    bank = extract(model,rows,expert=True)
+    bank = extract(model,rows,expert=True,lengths=(5,) if training_only else (5,40))
     print('初始特征秒数',time.monotonic()-start,flush=True)
     with (folder/'events.jsonl').open('w') as f:
         for x,raw in zip(bank,rows):
             print(json.dumps(x['event']),file=f)
             x['raw'] = raw
+            if training_only and args.protect:
+                x['reference'] = reference(model,raw)
             if x['event']['part']=='next':
                 x['event'] = dict(x['event'],part='train')
     dev = [x for x in bank if x['event']['part']=='dev']
@@ -121,6 +134,8 @@ def run(args):
         """保存全部可训练参数，解冻组每个检查点重新执行开发集自反馈。"""
         t = time.monotonic()
         torch.save({k:p.detach().cpu() for k,p in params.items()},folder/f'delta-{step}.pt')
+        if training_only:
+            return
         fresh = extract(model,dev_rows,expert=True,quiet=True) if args.depth and step else dev
         assess(head,state,fresh,folder,step,args)
         print('检查点及评测秒数',step,time.monotonic()-t,flush=True)
@@ -136,11 +151,16 @@ def run(args):
                 step += 1
                 t = time.monotonic()
                 opt.zero_grad(set_to_none=True)
+                original = batch
                 if args.depth:
                     batch = extract(model,[x['raw'] for x in batch],expert=True,lengths=(5,),
                                     live=True,supervised=args.method=='S1',quiet=True)
                 base,b,c,row = loss_parts(head,state,batch,args.method,args)
                 loss = base+u*b+v*c
+                if training_only and args.protect:
+                    anchor = preservation(model,original)
+                    row['state_kl'] = anchor.item()
+                    loss = loss + args.protect*anchor
                 loss.backward()
                 for group in groups:
                     group['lr'] = (args.lr if group is groups[0] else args.backbone_lr)*min(1.,step/5)
@@ -151,6 +171,10 @@ def run(args):
                            bc_loss=b.item(),bi_loss=c.item(),lr=[g['lr'] for g in groups],
                            seconds=time.monotonic()-t)
                 print(json.dumps(row,allow_nan=False),file=log,flush=True)
+                if training_only and step==args.updates:
+                    checkpoint(step)
+                    (folder/'DONE').write_text(str(step))
+                    return
                 if step%args.interval==0 or i==len(batches):
                     checkpoint(step)
     (folder/'DONE').write_text(str(step))
