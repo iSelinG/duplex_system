@@ -27,3 +27,18 @@ class TestProtection(unittest.TestCase):
                 self.assertAlmostEqual(row['beta_bc'],expected)
                 self.assertEqual(row['beta_bi'],.1)
                 self.assertTrue((folder/'head-1.pt').exists())
+
+    def test_long_controls(self):
+        """检查原三组不变，三对长训练只改变后期学习率。"""
+        from intent_rl.phase9 import arms, long_lr
+        self.assertEqual(arms(False), arms(True)[:3])
+        configs = {name:(method, scale) for name, method, scale in arms(True)}
+        self.assertEqual(len(configs), 8)
+        for name, method in [('AS','S1'), ('AG','G4'), ('A1','W4bal')]:
+            self.assertEqual(configs[name], (method, 1.))
+            self.assertEqual(configs[name+'cos'], configs[name])
+        rates = [long_lr('cosine', i) for i in range(1,4001)]
+        self.assertEqual(rates[:1600], [1e-4]*1600)
+        self.assertTrue(all(a>b for a,b in zip(rates[1599:],rates[1600:])))
+        self.assertAlmostEqual(rates[-1], 1e-5)
+        self.assertEqual(long_lr('constant', 4000), 1e-4)
